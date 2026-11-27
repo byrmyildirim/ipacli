@@ -13,6 +13,7 @@ mod siphash;
 mod srp;
 mod state;
 mod update;
+mod web;
 
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -31,6 +32,7 @@ const USAGE: &str = "\
 ipacli — iPhone/iPad (Open Minis + LocalDevVPN, iOS 27+) icin CLI IPA kurucu
 
 Kullanim:
+  ipacli web [--port <N>]                     Web arayuzunu ac (SideStore, AltStore, LiveContainer, IPA kur)
   ipacli pair [--player]                      Cihazi eslestir (Ayarlar > Gelistirici Modu)
   ipacli login                                Apple ID ile giris yap (sifre kaydedilmez)
   ipacli install <dosya.ipa | URL> [secenek]  IPA imzala ve cihaza kur
@@ -68,6 +70,13 @@ fn main() -> ExitCode {
 
 async fn run(args: Vec<String>) -> Result<(), String> {
     match args.first().map(String::as_str) {
+        Some("web") | Some("ui") | Some("serve") => {
+            let port = args
+                .windows(2)
+                .find(|w| w[0] == "--port" || w[0] == "-p")
+                .and_then(|w| w[1].parse::<u16>().ok());
+            web::serve(port).await
+        }
         Some("pair") => cmd_pair(&args[1..]).await,
         Some("login") => cmd_login().await,
         Some("logout") => cmd_logout(),
@@ -181,13 +190,13 @@ fn progress_printer() -> impl Fn(String, u32) + Send + Sync {
 // Team & Apple session helpers
 // ---------------------------------------------------------------------------
 
-fn save_team(team: &Team) {
+pub(crate) fn save_team(team: &Team) {
     let kind = if team.free { "free" } else { "paid" };
     let text = format!("{}\n{}\n{kind}\n", team.id, team.name);
     let _ = state::write_private(&state::path("team"), text.as_bytes());
 }
 
-fn load_team() -> Option<Team> {
+pub(crate) fn load_team() -> Option<Team> {
     let text = std::fs::read_to_string(state::path("team")).ok()?;
     let mut lines = text.lines();
     let id = lines.next()?.trim().to_string();
@@ -207,7 +216,7 @@ fn load_team() -> Option<Team> {
     })
 }
 
-async fn ensure_apple() -> Result<(GrandSlam, Account, Team), String> {
+pub(crate) async fn ensure_apple() -> Result<(GrandSlam, Account, Team), String> {
     let (gs, account) = gsa::resume()
         .await
         .map_err(|e| format!("Apple ID oturumu acilamadi ({e}). Once `ipacli login` calistirin."))?;
@@ -227,7 +236,7 @@ async fn ensure_apple() -> Result<(GrandSlam, Account, Team), String> {
     Ok((gs, account, team))
 }
 
-async fn ensure_device() -> Result<(pairing::record::PairingRecord, Session), String> {
+pub(crate) async fn ensure_device() -> Result<(pairing::record::PairingRecord, Session), String> {
     let record = flow::load_record()
         .ok_or("Cihaz henuz eslestirilmemis. Once `ipacli pair` calistirin.")?;
     if !session::vpn_up().await {
@@ -337,7 +346,7 @@ async fn cmd_login() -> Result<(), String> {
     Ok(())
 }
 
-fn cmd_logout() -> Result<(), String> {
+pub(crate) fn cmd_logout() -> Result<(), String> {
     for name in ["account.json", "team"] {
         let p = state::path(name);
         if p.exists() {
@@ -516,13 +525,13 @@ async fn cmd_install(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-struct IpaMeta {
-    name: String,
-    version: String,
-    bundle_id: String,
+pub(crate) struct IpaMeta {
+    pub(crate) name: String,
+    pub(crate) version: String,
+    pub(crate) bundle_id: String,
 }
 
-fn read_ipa_meta(path: &Path) -> Result<IpaMeta, String> {
+pub(crate) fn read_ipa_meta(path: &Path) -> Result<IpaMeta, String> {
     let ipa = sign::bundle::Ipa::read(path, &|_, _| {})?;
     let main = ipa.main_app()?;
     Ok(IpaMeta {
@@ -725,7 +734,7 @@ async fn cmd_update() -> Result<(), String> {
     Ok(())
 }
 
-fn unix_now() -> u64 {
+pub(crate) fn unix_now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
