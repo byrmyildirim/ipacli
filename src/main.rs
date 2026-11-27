@@ -333,6 +333,7 @@ async fn cmd_login() -> Result<(), String> {
     let (gs, account) = gsa::login(&email, &password, ask_code.as_ref(), &status)
         .await
         .map_err(|e| e.to_string())?;
+    account.save().map_err(|e| format!("oturum kaydedilemedi: {e}"))?;
 
     println!("Giris basarili: {}", account.email);
     let portal = Portal { gs: &gs, account: &account };
@@ -347,7 +348,7 @@ async fn cmd_login() -> Result<(), String> {
 }
 
 pub(crate) fn cmd_logout() -> Result<(), String> {
-    for name in ["account.json", "team"] {
+    for name in ["account.plist", "team"] {
         let p = state::path(name);
         if p.exists() {
             let _ = std::fs::remove_file(&p);

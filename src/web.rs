@@ -615,6 +615,7 @@ async fn handle_conn(mut stream: TcpStream, app: WebApp) -> io::Result<()> {
                 let (gs, account) = gsa::login(&email, &password, ask_code.as_ref(), &status)
                     .await
                     .map_err(|e| e.to_string())?;
+                account.save().map_err(|e| format!("oturum kaydedilemedi: {e}"))?;
                 app.step("Geliştirici takımı alınıyor...");
                 let portal = Portal { gs: &gs, account: &account };
                 let teams = portal.teams().await.map_err(|e| e.to_string())?;
