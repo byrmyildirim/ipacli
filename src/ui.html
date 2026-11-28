@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>ipacli</title>
+<title>Pamir</title>
 <style>
 :root {
   --bg: #F4F6FB;
@@ -341,10 +341,10 @@ nav.tabs button.active { color: var(--accent); background: var(--accent-soft); }
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">iP</div>
+      <div class="brand-mark">P</div>
       <div>
-        <h1>ipacli</h1>
-        <small id="ver">v0.3.0 · On-Device</small>
+        <h1>Pamir</h1>
+        <small id="ver">v0.3.2 · On-Device</small>
       </div>
     </div>
     <button class="soft sm" onclick="switchTab('install')">+ IPA Kur</button>
@@ -884,9 +884,9 @@ async function closeTask() {
   await api("/api/clear-task", {}).catch(() => {}); poll();
 }
 async function quitServer() {
-  if (!confirm("ipacli web sunucusu kapatılsın mı?")) return;
+  if (!confirm("Pamir web sunucusu kapatılsın mı?")) return;
   await api("/api/quit", {}).catch(() => {});
-  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>ipacli kapatıldı</h2><p class='muted'>Tekrar açmak için Open Minis'te <b>ipacli web</b> yazın.</p></div>";
+  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>Pamir kapatıldı</h2><p class='muted'>Tekrar açmak için Open Minis'te <b>pamir web</b> veya <b>ipacli web</b> yazın.</p></div>";
 }
 
 async function poll() {

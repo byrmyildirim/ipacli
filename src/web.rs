@@ -435,7 +435,7 @@ pub async fn serve(port_opt: Option<u16>) -> Result<(), String> {
         });
     }
 
-    println!("ipacli Web Arayüzü hazır: {url}");
+    println!("Pamir Web Arayüzü hazır: {url}");
     println!("Kapatmak için Ctrl-C veya arayüzden Ayarlar > Kapat'ı kullanın.");
     if !minis::open(&url) {
         println!("Open Minis tarayıcısında şu adresi açın: {url}");
@@ -444,11 +444,11 @@ pub async fn serve(port_opt: Option<u16>) -> Result<(), String> {
     loop {
         tokio::select! {
             _ = app.quit.notified() => {
-                println!("ipacli web arayüzü kapatıldı.");
+                println!("Pamir web arayüzü kapatıldı.");
                 return Ok(());
             }
             _ = tokio::signal::ctrl_c() => {
-                println!("\nipacli web arayüzü kapatıldı.");
+                println!("\nPamir web arayüzü kapatıldı.");
                 return Ok(());
             }
             accepted = listener.accept() => {
