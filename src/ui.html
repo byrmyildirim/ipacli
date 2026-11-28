@@ -224,11 +224,23 @@ body.grouped { background: var(--grouped); }
 }
 .overlay.show { display: flex; }
 .sheet {
-  width: 100%; max-width: 460px; background: #fff; border-radius: 28px;
+  width: 100%; max-width: 460px; max-height: 82vh; background: #fff; border-radius: 28px;
   padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
   box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  display: flex; flex-direction: column;
   animation: rise .2s cubic-bezier(.2,.9,.3,1);
 }
+#q-choices {
+  overflow-y: auto; max-height: 48vh; -webkit-overflow-scrolling: touch;
+  display: grid; gap: 7px; padding-right: 2px;
+}
+.choice-btn {
+  width: 100%; border: 0; border-radius: 12px; padding: 10px 14px;
+  background: var(--fill); color: var(--ink); font: 500 13.5px/1.3 inherit;
+  text-align: left; cursor: pointer; word-break: break-word;
+}
+.choice-btn:active { background: #E5E5EA; }
+.choice-btn.cancel { background: rgba(255,59,48,.1); color: var(--red); text-align: center; font-weight: 600; }
 @keyframes rise { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 .handle { width: 38px; height: 4px; border-radius: 99px; background: #E5E5EA; margin: 0 auto 14px; }
 .sheet h3 { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
@@ -375,7 +387,7 @@ body.grouped { background: var(--grouped); }
 
     <div class="grp-label">PİPA</div>
     <div class="ios-group">
-      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.3</span></div>
+      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.4</span></div>
       <div class="ios-cell" style="cursor:pointer" onclick="quitServer()"><span style="color:var(--red)">Pipa'yı Kapat</span></div>
     </div>
   </section>
@@ -635,7 +647,10 @@ function renderQuestion(q) {
     const inp = document.getElementById("q-code-input"); inp.value = ""; setTimeout(() => inp.focus(), 60);
   } else {
     cw.style.display = "none"; ch.style.display = "grid";
-    ch.innerHTML = (q.options || []).map(o => `<button class="btn-sec" onclick='sendAnswer(${JSON.stringify(o)})'>${esc(o)}</button>`).join("");
+    ch.innerHTML = (q.options || []).map(o => {
+      const isCancel = o === "Cancel" || o === "İptal";
+      return `<button class="choice-btn ${isCancel ? "cancel" : ""}" onclick='sendAnswer(${JSON.stringify(o)})'>${esc(isCancel ? "İptal" : o)}</button>`;
+    }).join("");
   }
 }
 
