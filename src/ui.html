@@ -224,15 +224,18 @@ body.grouped { background: var(--grouped); }
 }
 .overlay.show { display: flex; }
 .sheet {
-  width: 100%; max-width: 460px; max-height: 82vh; background: #fff; border-radius: 28px;
+  width: 100%; max-width: 460px; max-height: 74vh; max-height: 74dvh;
+  background: #fff; border-radius: 28px;
   padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
   box-shadow: 0 24px 60px rgba(0,0,0,.25);
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; gap: 8px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
   animation: rise .2s cubic-bezier(.2,.9,.3,1);
 }
+#q-msg { max-height: 18vh; overflow-y: auto; font-size: 13px; line-height: 1.35; }
 #q-choices {
-  overflow-y: auto; max-height: 48vh; -webkit-overflow-scrolling: touch;
-  display: grid; gap: 7px; padding-right: 2px;
+  overflow-y: auto; max-height: 40vh; max-height: 40dvh; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 7px; padding-right: 2px;
 }
 .choice-btn {
   width: 100%; border: 0; border-radius: 12px; padding: 10px 14px;
@@ -387,7 +390,7 @@ body.grouped { background: var(--grouped); }
 
     <div class="grp-label">PİPA</div>
     <div class="ios-group">
-      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.4</span></div>
+      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.5</span></div>
       <div class="ios-cell" style="cursor:pointer" onclick="quitServer()"><span style="color:var(--red)">Pipa'yı Kapat</span></div>
     </div>
   </section>
@@ -444,7 +447,7 @@ body.grouped { background: var(--grouped); }
 
 <!-- 2FA / CHOICE SHEET -->
 <div class="overlay" id="q-modal" style="z-index:90">
-  <div class="sheet stack">
+  <div class="sheet">
     <div class="handle"></div>
     <h3 id="q-title">Doğrulama</h3>
     <div id="q-msg" class="muted"></div>
