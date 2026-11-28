@@ -293,8 +293,7 @@ body.grouped { background: var(--grouped); }
       </div>
     </div>
 
-    <div class="chips" id="cat-chips"></div>
-    <div class="sec-head"><h2 id="list-heading">Öne Çıkanlar</h2><span id="list-count"></span></div>
+    <div class="sec-head"><h2 id="list-heading">Araçlar</h2><span id="list-count"></span></div>
     <div id="catalog-list"></div>
   </section>
 
@@ -374,21 +373,9 @@ body.grouped { background: var(--grouped); }
       </div>
     </div>
 
-    <div class="grp-label">IPA REPOLARI</div>
-    <div class="ios-group" id="sources-list"></div>
-    <div class="ios-group">
-      <div class="ios-cell">
-        <input type="url" id="source-url" placeholder="Yeni JSON repo URL'si ekle">
-        <button class="ios-get" onclick="addSource()">Ekle</button>
-      </div>
-      <div class="ios-cell" style="cursor:pointer" onclick="reloadSources()">
-        <span style="color:var(--blue)">Repoları Yenile</span>
-      </div>
-    </div>
-
     <div class="grp-label">PİPA</div>
     <div class="ios-group">
-      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.1</span></div>
+      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.3</span></div>
       <div class="ios-cell" style="cursor:pointer" onclick="quitServer()"><span style="color:var(--red)">Pipa'yı Kapat</span></div>
     </div>
   </section>
@@ -536,7 +523,6 @@ function renderState(s) {
   renderCatalog();
   if (ACTIVE_TAB === "search") renderSearch();
   renderInstalled();
-  renderSources();
   renderTask(s.task);
   renderQuestion(s.question);
 }
@@ -555,20 +541,10 @@ function appRowHtml(a, installedIds) {
     </div>`;
 }
 
-function setCat(c) { ACTIVE_CAT = c; renderCatalog(); }
-
 function renderCatalog() {
   if (!STATE) return;
-  const cats = ["Tümü", ...new Set((STATE.catalog || []).map(a => a.category || "Diğer"))];
-  if (!cats.includes(ACTIVE_CAT)) ACTIVE_CAT = "Tümü";
-  document.getElementById("cat-chips").innerHTML = cats
-    .map(c => `<button class="chip ${c === ACTIVE_CAT ? "active" : ""}" onclick='setCat(${JSON.stringify(c)})'>${esc(c)}</button>`)
-    .join("");
-  document.getElementById("today-card").style.display = ACTIVE_CAT === "Tümü" ? "block" : "none";
-
   const installedIds = new Set((STATE.installed || []).map(i => i.original_id));
-  const list = (STATE.catalog || []).filter(a => ACTIVE_CAT === "Tümü" || (a.category || "Diğer") === ACTIVE_CAT);
-  document.getElementById("list-heading").textContent = ACTIVE_CAT === "Tümü" ? "Öne Çıkanlar" : ACTIVE_CAT;
+  const list = STATE.catalog || [];
   document.getElementById("list-count").textContent = list.length + " uygulama";
   document.getElementById("catalog-list").innerHTML = list.map(a => appRowHtml(a, installedIds)).join("")
     || `<div class="muted" style="padding:24px 0;text-align:center">Uygulama bulunamadı.</div>`;

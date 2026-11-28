@@ -86,98 +86,41 @@ fn featured_apps() -> Vec<CatalogApp> {
         CatalogApp {
             id: "com.SideStore.SideStore".into(),
             name: "SideStore".into(),
-            subtitle: "Bilgisayarsız uygulama mağazası ve otomatik yenileyici".into(),
+            subtitle: "Bilgisayarsız mağaza ve yenileyici".into(),
             version: "Latest".into(),
-            category: "Mağazalar".into(),
+            category: "Mağaza".into(),
             download_url: "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa".into(),
             icon_url: "https://raw.githubusercontent.com/SideStore/SideStore/develop/AltStore/Resources/Icons.xcassets/AppIcon.appiconset/1024.png".into(),
-            source_name: "Öne Çıkanlar".into(),
-            badge: "Popüler".into(),
+            source_name: "Pipa".into(),
+            badge: String::new(),
         },
         CatalogApp {
             id: "com.rileytestut.AltStore".into(),
             name: "AltStore Classic".into(),
             subtitle: "Klasik iOS sideload mağazası".into(),
             version: "2.3.3".into(),
-            category: "Mağazalar".into(),
+            category: "Mağaza".into(),
             download_url: "https://cdn.altstore.io/file/altstore/apps/altstore/2_3_3.ipa".into(),
             icon_url: "https://user-images.githubusercontent.com/705880/65270980-1eb96f80-dad1-11e9-9367-78ccd25ceb02.png".into(),
-            source_name: "Öne Çıkanlar".into(),
-            badge: "Klasik".into(),
-        },
-        CatalogApp {
-            id: "com.kdt.livecontainer".into(),
-            name: "LiveContainer".into(),
-            subtitle: "3 uygulama limitini aş: tek slot içinde sınırsız IPA çalıştır".into(),
-            version: "Latest".into(),
-            category: "Araçlar".into(),
-            download_url: "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer.ipa".into(),
-            icon_url: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png".into(),
-            source_name: "Öne Çıkanlar".into(),
-            badge: "Önerilen".into(),
-        },
-        CatalogApp {
-            id: "com.kdt.livecontainer.sidestore".into(),
-            name: "LiveContainer + SideStore".into(),
-            subtitle: "LiveContainer ve gömülü SideStore bir arada".into(),
-            version: "Latest".into(),
-            category: "Mağazalar".into(),
-            download_url: "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer%2BSideStore.ipa".into(),
-            icon_url: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png".into(),
-            source_name: "Öne Çıkanlar".into(),
-            badge: "Hepsi Bir Arada".into(),
+            source_name: "Pipa".into(),
+            badge: String::new(),
         },
         CatalogApp {
             id: "com.stik.StikDebug".into(),
             name: "StikDebug".into(),
-            subtitle: "Emülatörler için tek dokunuşla cihaz içi JIT etkinleştirici".into(),
+            subtitle: "Emülatörler için cihaz içi JIT".into(),
             version: "3.2.2".into(),
-            category: "Araçlar".into(),
+            category: "Araç".into(),
             download_url: "https://github.com/StephenDev0/StikDebug/releases/download/3.2.2/StikDebug-3.2.2.ipa".into(),
             icon_url: "https://raw.githubusercontent.com/StephenDev0/StikDebug/main/assets/StikDebug_26.icon/Assets/STIKCOIN-10-removebg-preview.png".into(),
-            source_name: "Öne Çıkanlar".into(),
-            badge: "JIT".into(),
-        },
-    ]
-}
-
-fn default_sources() -> Vec<SavedSource> {
-    vec![
-        SavedSource {
-            name: "SideStore Team Picks".into(),
-            url: "https://community-apps.sidestore.io/sidecommunity.json".into(),
-        },
-        SavedSource {
-            name: "AltStore Official".into(),
-            url: "https://apps.altstore.io".into(),
-        },
-        SavedSource {
-            name: "UTM Repository".into(),
-            url: "https://alt.getutm.app".into(),
-        },
-        SavedSource {
-            name: "Provenance Emulator".into(),
-            url: "https://provenance-emu.com/apps.json".into(),
-        },
-        SavedSource {
-            name: "Feather Repository".into(),
-            url: "https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json".into(),
+            source_name: "Pipa".into(),
+            badge: String::new(),
         },
     ]
 }
 
 fn load_sources() -> Vec<SavedSource> {
-    let path = state::path("sources.json");
-    if let Ok(bytes) = std::fs::read(&path) {
-        if let Ok(list) = serde_json::from_slice::<Vec<SavedSource>>(&bytes) {
-            if !list.is_empty() {
-                return list;
-            }
-        }
-    }
-    let defaults = default_sources();
-    save_sources(&defaults);
-    defaults
+    Vec::new()
 }
 
 fn save_sources(sources: &[SavedSource]) {
