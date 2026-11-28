@@ -2,242 +2,552 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ipacli Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>ipacli</title>
 <style>
 :root {
-  --bg: #F2F4F8; --card: #FFFFFF; --text: #0F172A; --muted: #64748B;
-  --line: #E2E8F0; --brand: #2563EB; --brand-soft: #EFF6FF; --ok: #16A34A; --err: #DC2626;
-  --shadow: 0 2px 10px rgba(15,23,42,.06);
+  --bg: #F4F6FB;
+  --bg-grad: radial-gradient(120% 55% at 10% -10%, rgba(59,130,246,.16), transparent 60%),
+             radial-gradient(90% 45% at 95% 0%, rgba(168,85,247,.12), transparent 55%);
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-solid: #FFFFFF;
+  --surface-2: #EEF2F9;
+  --text: #0B1220;
+  --muted: #64748B;
+  --line: rgba(15, 23, 42, 0.08);
+  --accent: #007AFF;
+  --accent-2: #5856D6;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --ok: #16A34A;
+  --ok-soft: rgba(22, 163, 74, 0.13);
+  --warn: #D97706;
+  --err: #EF4444;
+  --err-soft: rgba(239, 68, 68, 0.12);
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  --glass: blur(22px) saturate(180%);
   color-scheme: light;
 }
+:root[data-theme="dark"] {
+  --bg: #070B14;
+  --bg-grad: radial-gradient(120% 55% at 10% -10%, rgba(37,99,235,.22), transparent 60%),
+             radial-gradient(90% 45% at 95% 0%, rgba(139,92,246,.18), transparent 55%);
+  --surface: rgba(20, 28, 46, 0.82);
+  --surface-solid: #141C2E;
+  --surface-2: #1C263E;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --line: rgba(255, 255, 255, 0.09);
+  --accent: #3898FF;
+  --accent-2: #7C79FF;
+  --accent-soft: rgba(56, 152, 255, 0.16);
+  --ok: #22C55E;
+  --ok-soft: rgba(34, 197, 94, 0.16);
+  --warn: #F59E0B;
+  --err: #F87171;
+  --err-soft: rgba(248, 113, 113, 0.16);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0B1120; --card: #131C31; --text: #F1F5F9; --muted: #94A3B8;
-    --line: #23304C; --brand: #3B82F6; --brand-soft: #172554; --ok: #22C55E; --err: #F87171;
-    --shadow: none; color-scheme: dark;
+  :root:not([data-theme="light"]) {
+    --bg: #070B14;
+    --bg-grad: radial-gradient(120% 55% at 10% -10%, rgba(37,99,235,.22), transparent 60%),
+               radial-gradient(90% 45% at 95% 0%, rgba(139,92,246,.18), transparent 55%);
+    --surface: rgba(20, 28, 46, 0.82);
+    --surface-solid: #141C2E;
+    --surface-2: #1C263E;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --line: rgba(255, 255, 255, 0.09);
+    --accent: #3898FF;
+    --accent-2: #7C79FF;
+    --accent-soft: rgba(56, 152, 255, 0.16);
+    --ok: #22C55E;
+    --ok-soft: rgba(34, 197, 94, 0.16);
+    --warn: #F59E0B;
+    --err: #F87171;
+    --err-soft: rgba(248, 113, 113, 0.16);
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
   }
 }
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; }
 body {
-  margin: 0; background: var(--bg); color: var(--text);
-  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  padding: env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  background-image: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--text);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) 0 calc(104px + env(safe-area-inset-bottom));
 }
-.wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-h1 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
-.ver { font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); padding: 3px 9px; border-radius: 99px; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; }
 
-/* Status pills */
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-  border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--card);
-  border: 1px solid var(--line); cursor: pointer;
+/* Top bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; gap: 10px;
 }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.dot.ok { background: var(--ok); }
-.dot.err { background: var(--err); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-weight: 800; font-size: 17px; display: grid; place-items: center;
+  box-shadow: 0 6px 16px rgba(0, 122, 255, 0.35);
+}
+.brand h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
 
-/* Cards & lists */
+/* Compact status strip */
+.status-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+}
+.stat-chip {
+  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  transition: transform .12s ease;
+}
+.stat-chip:active { transform: scale(.97); }
+.stat-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+.stat-dot.ok { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+.stat-dot.err { background: var(--err); box-shadow: 0 0 0 4px var(--err-soft); }
+.stat-txt { min-width: 0; }
+.stat-txt b { display: block; font-size: 11px; color: var(--muted); font-weight: 600; line-height: 1.1; }
+.stat-txt span { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Hero Spotlight */
+.hero {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 18px;
+  margin-bottom: 16px; color: #fff;
+  background: linear-gradient(135deg, #0F2B7A 0%, #2563EB 55%, #7C3AED 100%);
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.28);
+}
+.hero::after {
+  content: ""; position: absolute; right: -30px; top: -30px; width: 150px; height: 150px;
+  border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none;
+}
+.hero-kicker {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; background: rgba(255,255,255,.18); padding: 3px 9px;
+  border-radius: 99px; margin-bottom: 10px;
+}
+.hero-row { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+.hero-ico {
+  width: 60px; height: 60px; border-radius: 16px; flex: none; overflow: hidden;
+  background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 26px; font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0,0,0,.22);
+}
+.hero-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.hero p { margin: 3px 0 0; font-size: 13px; opacity: .88; line-height: 1.35; }
+.hero-btn {
+  margin-top: 14px; width: 100%; padding: 11px; border-radius: 13px; border: 0;
+  background: #fff; color: #0F2B7A; font: 700 14px inherit; cursor: pointer;
+  transition: transform .12s;
+}
+.hero-btn:active { transform: scale(.98); }
+
+/* Search & category chips */
+.search-box {
+  position: relative; margin-bottom: 12px;
+}
+.search-box input {
+  width: 100%; padding: 12px 14px 12px 40px; border-radius: 15px;
+  border: 1px solid var(--line); background: var(--surface);
+  backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  color: var(--text); font: 15px inherit; outline: none;
+}
+.search-box input:focus { border-color: var(--accent); }
+.search-box svg {
+  position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; color: var(--muted); pointer-events: none;
+}
+.chips {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); font: 600 13px inherit; cursor: pointer;
+  transition: all .15s;
+}
+.chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+/* Glass Cards */
 .card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--line); border-radius: 20px; padding: 15px; margin-bottom: 12px;
+  box-shadow: var(--shadow);
 }
-.app-row { display: flex; align-items: center; gap: 12px; }
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 18px 4px 10px;
+}
+.section-head h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.section-head span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* App item */
+.app-list { display: grid; gap: 10px; }
+.app-card {
+  display: flex; align-items: center; gap: 13px;
+  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
 .app-ico {
-  width: 52px; height: 52px; border-radius: 13px; flex: none;
-  background: var(--brand-soft); color: var(--brand); font-weight: 800; font-size: 20px;
-  display: grid; place-items: center; overflow: hidden;
+  width: 54px; height: 54px; border-radius: 14px; flex: none; overflow: hidden;
+  background: linear-gradient(135deg, var(--accent-soft), rgba(124,58,237,.16));
+  color: var(--accent); font-weight: 800; font-size: 21px; display: grid; place-items: center;
+  border: 1px solid var(--line);
 }
 .app-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.app-info { flex: 1; min-width: 0; }
-.app-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.badge { font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand); padding: 2px 7px; border-radius: 99px; }
-.app-sub { color: var(--muted); font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.app-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.app-body { flex: 1; min-width: 0; }
+.app-title { font-weight: 700; font-size: 15.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tag {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.app-sub {
+  color: var(--muted); font-size: 12.5px; margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.app-meta { color: var(--muted); font-size: 11.5px; margin-top: 3px; font-weight: 500; }
 
-/* Buttons & inputs */
-button, .btn {
-  border: 0; border-radius: 11px; padding: 9px 15px; font: 600 14px inherit;
-  cursor: pointer; background: var(--brand); color: #fff;
+/* Expiry bar */
+.exp-bar { height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+.exp-bar > div { height: 100%; border-radius: 99px; }
+
+/* Buttons */
+button {
+  border: 0; border-radius: 13px; padding: 11px 16px; font: 700 14px inherit;
+  cursor: pointer; background: var(--accent); color: #fff;
+  transition: transform .12s ease, opacity .15s;
 }
+button:active { transform: scale(.96); }
 button:disabled { opacity: .5; cursor: not-allowed; }
-button.sec { background: var(--brand-soft); color: var(--brand); }
-button.danger { background: rgba(220,38,38,.12); color: var(--err); }
-button.sm { padding: 7px 13px; font-size: 13px; border-radius: 99px; }
-input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="search"] {
-  width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--bg); color: var(--text); font: 15px inherit; outline: none;
+button.get {
+  padding: 8px 16px; border-radius: 99px; font-size: 13px; letter-spacing: .01em;
+  background: var(--accent-soft); color: var(--accent); flex: none;
 }
-input:focus { border-color: var(--brand); }
-label.chk { display: flex; align-items: center; gap: 9px; font-size: 14px; margin: 10px 0; cursor: pointer; }
+button.sec { background: var(--surface-2); color: var(--text); }
+button.soft { background: var(--accent-soft); color: var(--accent); }
+button.danger { background: var(--err-soft); color: var(--err); }
+button.sm { padding: 7px 13px; font-size: 12.5px; border-radius: 99px; }
+
+/* Segmented control */
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 14px;
+}
+.seg button {
+  background: transparent; color: var(--muted); padding: 9px; border-radius: 10px; font-size: 13.5px;
+}
+.seg button.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+/* Inputs & iOS Switches */
+input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
+  width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--text); font: 15px inherit; outline: none;
+}
+input:focus { border-color: var(--accent); background: var(--surface-solid); }
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.switch-row:last-of-type { border-bottom: 0; }
+.switch-row b { display: block; font-size: 14.5px; }
+.switch-row small { display: block; font-size: 12px; color: var(--muted); }
+.switch {
+  position: relative; width: 48px; height: 28px; flex: none;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0; border-radius: 99px; background: var(--surface-2);
+  border: 1px solid var(--line); transition: .2s; cursor: pointer;
+}
+.slider::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.22); transition: .2s;
+}
+.switch input:checked + .slider { background: var(--ok); border-color: transparent; }
+.switch input:checked + .slider::before { transform: translateX(20px); }
+
+/* File Dropzone */
+.dropzone {
+  display: grid; place-items: center; text-align: center; gap: 6px;
+  border: 2px dashed var(--line); border-radius: 18px; padding: 26px 16px;
+  background: var(--surface-2); cursor: pointer; transition: border-color .15s;
+}
+.dropzone:active { border-color: var(--accent); }
+.dropzone .big-ico {
+  width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft);
+  color: var(--accent); display: grid; place-items: center; margin-bottom: 2px;
+}
+
+/* Floating Glass Tab Bar */
+nav.tabs {
+  position: fixed; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 612px; margin: 0 auto;
+  background: var(--surface); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.16);
+  display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 4px; z-index: 30;
+}
+nav.tabs button {
+  background: transparent; color: var(--muted); border-radius: 18px;
+  padding: 8px 4px; font-size: 11px; font-weight: 700; display: grid; gap: 3px; place-items: center;
+}
+nav.tabs button svg { width: 21px; height: 21px; }
+nav.tabs button.active { color: var(--accent); background: var(--accent-soft); }
+
+.pane { display: none; animation: fade .18s ease; }
+.pane.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Bottom Sheet Modals */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 60;
+}
+.overlay.show { display: flex; }
+.sheet {
+  width: 100%; max-width: 480px; background: var(--surface-solid);
+  border: 1px solid var(--line); border-radius: 26px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 24px 60px rgba(0,0,0,.4);
+  animation: rise .2s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes rise { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--line); margin: -6px auto 14px; }
+.sheet h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+.bar { height: 9px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 14px 0; }
+.bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width .2s; border-radius: 99px; }
+.msg-box { padding: 12px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 600; margin-top: 10px; word-break: break-word; }
+.msg-box.err { background: var(--err-soft); color: var(--err); }
+.msg-box.ok { background: var(--ok-soft); color: var(--ok); }
+.otp-input { text-align: center; font-size: 26px !important; font-weight: 800; letter-spacing: .28em; padding: 14px !important; }
+
 .row { display: flex; gap: 8px; align-items: center; }
 .stack { display: grid; gap: 10px; }
 .muted { color: var(--muted); font-size: 13px; }
-.section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 8px 4px; }
-
-/* Bottom Tab Bar */
-nav.tabs {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  background: var(--card); border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); z-index: 20;
-}
-nav.tabs button {
-  background: transparent; color: var(--muted); border-radius: 10px;
-  padding: 6px 4px; font-size: 12px; font-weight: 600; display: grid; gap: 2px; place-items: center;
-}
-nav.tabs button.active { color: var(--brand); background: var(--brand-soft); }
-nav.tabs .ico { font-size: 18px; line-height: 1; }
-.pane { display: none; }
-.pane.active { display: block; }
-
-/* Progress & Question Modals */
-.overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,.55);
-  display: none; place-items: center; padding: 20px; z-index: 50;
-}
-.overlay.show { display: grid; }
-.modal {
-  width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line);
-  border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
-}
-.modal h3 { margin: 0 0 8px; font-size: 18px; }
-.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 12px 0; }
-.bar > div { height: 100%; background: var(--brand); width: 0%; transition: width .2s; }
-.err-box { background: rgba(220,38,38,.12); color: var(--err); padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-top: 10px; word-break: break-word; }
-.ok-box { background: rgba(22,163,74,.12); color: var(--ok); padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-top: 10px; }
-.file-drop {
-  border: 2px dashed var(--line); border-radius: 14px; padding: 20px; text-align: center;
-  background: var(--bg); cursor: pointer;
-}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>ipacli Store</h1>
-    <span class="ver" id="ver">v0.2.0</span>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">iP</div>
+      <div>
+        <h1>ipacli</h1>
+        <small id="ver">v0.3.0 · On-Device</small>
+      </div>
+    </div>
+    <button class="soft sm" onclick="switchTab('install')">+ IPA Kur</button>
   </header>
 
-  <div class="pills">
-    <div class="pill" onclick="switchTab('settings')"><span class="dot" id="dot-pair"></span><span id="txt-pair">Eşleştirme</span></div>
-    <div class="pill" onclick="switchTab('settings')"><span class="dot" id="dot-apple"></span><span id="txt-apple">Apple ID</span></div>
-    <div class="pill" onclick="checkVpn()"><span class="dot" id="dot-vpn"></span><span id="txt-vpn">LocalDevVPN</span></div>
+  <div class="status-strip">
+    <div class="stat-chip" onclick="switchTab('settings')">
+      <span class="stat-dot" id="dot-pair"></span>
+      <div class="stat-txt"><b>Cihaz</b><span id="txt-pair">Kontrol...</span></div>
+    </div>
+    <div class="stat-chip" onclick="switchTab('settings')">
+      <span class="stat-dot" id="dot-apple"></span>
+      <div class="stat-txt"><b>Apple ID</b><span id="txt-apple">Kontrol...</span></div>
+    </div>
+    <div class="stat-chip" onclick="checkVpn()">
+      <span class="stat-dot" id="dot-vpn"></span>
+      <div class="stat-txt"><b>Tünel</b><span id="txt-vpn">VPN?</span></div>
+    </div>
   </div>
 
   <!-- TAB 1: STORE -->
   <section class="pane active" id="pane-store">
-    <input type="search" id="search" placeholder="Uygulama ara (SideStore, AltStore, LiveContainer...)" oninput="renderCatalog()" style="margin-bottom:12px">
+    <div class="hero" id="hero-card">
+      <span class="hero-kicker">Önerilen · 3 Uygulama Limitini Aş</span>
+      <div class="hero-row">
+        <div class="hero-ico">
+          <img src="https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/LiveContainer/Assets.xcassets/AppIcon.appiconset/AppIcon.png" onerror="this.remove()">
+        </div>
+        <div>
+          <h2>LiveContainer + SideStore</h2>
+          <p>Tek uygulama slotu içinde sınırsız IPA çalıştır ve cihaz içinden yenile.</p>
+        </div>
+      </div>
+      <button class="hero-btn" onclick="installCatalogApp('https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer%2BSideStore.ipa')">Tek Tıkla Yükle</button>
+    </div>
+
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="search" placeholder="Mağazada ara (SideStore, AltStore, JIT...)" oninput="renderCatalog()">
+    </div>
+
+    <div class="chips" id="cat-chips"></div>
     <div id="catalog-list"></div>
   </section>
 
   <!-- TAB 2: INSTALL IPA -->
   <section class="pane" id="pane-install">
-    <div class="card stack">
-      <div style="font-weight:700;font-size:16px">Dosyalar'dan .ipa Kur</div>
-      <label class="file-drop" for="ipa-file">
-        <div id="file-label" style="font-weight:600">Dokun ve .ipa dosyası seç</div>
-        <div class="muted" style="margin-top:4px">iPhone Dosyalar uygulamasından doğrudan yüklenir</div>
-        <input type="file" id="ipa-file" accept=".ipa,application/octet-stream" style="display:none" onchange="onFilePick()">
-      </label>
-      <button onclick="uploadIpa()" id="btn-upload">Seçili IPA'yı İmzala ve Kur</button>
+    <div class="seg">
+      <button class="active" id="seg-file" onclick="setInstallMode('file')">Dosyalardan Seç</button>
+      <button id="seg-url" onclick="setInstallMode('url')">Linkten İndir</button>
     </div>
 
-    <div class="card stack">
-      <div style="font-weight:700;font-size:16px">URL'den .ipa Kur</div>
-      <input type="url" id="ipa-url" placeholder="https://.../uygulama.ipa">
+    <div class="card stack" id="box-file">
+      <label class="dropzone" for="ipa-file">
+        <div class="big-ico">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div id="file-label" style="font-weight:700;font-size:15px">.ipa Dosyası Seç</div>
+        <div class="muted">iPhone Dosyalar uygulamasından doğrudan yükle</div>
+        <input type="file" id="ipa-file" accept=".ipa,application/octet-stream" style="display:none" onchange="onFilePick()">
+      </label>
+      <button onclick="uploadIpa()" id="btn-upload">İmzala ve Cihaza Kur</button>
+    </div>
+
+    <div class="card stack" id="box-url" style="display:none">
+      <div style="font-weight:700;font-size:15.5px">Doğrudan .ipa İndirme Linki</div>
+      <input type="url" id="ipa-url" placeholder="https://ornek.com/uygulama.ipa">
       <button onclick="installUrl()">İndir, İmzala ve Kur</button>
     </div>
 
     <div class="card">
-      <div style="font-weight:700;font-size:15px;margin-bottom:6px">Kurulum Seçenekleri</div>
-      <label class="chk"><input type="checkbox" id="opt-ext"> Eklentileri kaldır (App ID tasarrufu — ücretsiz hesap için önerilir)</label>
-      <label class="chk"><input type="checkbox" id="opt-ram"> Increased Memory Limit (Emülatörler için yüksek RAM)</label>
-      <input type="text" id="opt-bid" placeholder="Özel Bundle ID (isteğe bağlı, örn: com.benim.app)" style="margin-top:6px">
+      <div style="font-weight:800;font-size:15px;margin-bottom:4px">İmzalama Seçenekleri</div>
+      <div class="switch-row">
+        <div>
+          <b>Eklentileri Kaldır</b>
+          <small>Widget/Watch eklentilerini siler, haftalık App ID tasarrufu sağlar</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="opt-ext"><span class="slider"></span></label>
+      </div>
+      <div class="switch-row">
+        <div>
+          <b>Yüksek Bellek (Increased Memory)</b>
+          <small>Emülatör ve ağır oyunlar için daha fazla RAM ister</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="opt-ram"><span class="slider"></span></label>
+      </div>
+      <div style="padding-top:10px">
+        <input type="text" id="opt-bid" placeholder="Özel Bundle ID (isteğe bağlı, örn: com.benim.app)">
+      </div>
     </div>
   </section>
 
   <!-- TAB 3: MY APPS -->
   <section class="pane" id="pane-apps">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <div style="font-weight:700;font-size:17px">Kurulu Uygulamalar</div>
+    <div class="card row" style="justify-content:space-between">
+      <div>
+        <div style="font-weight:800;font-size:16px">Kurulu Uygulamalar</div>
+        <div class="muted" id="apps-summary">Yükleniyor...</div>
+      </div>
       <button class="sm" onclick="refreshApps('')">Tümünü Yenile</button>
     </div>
-    <div id="installed-list"></div>
+    <div id="installed-list" class="app-list"></div>
   </section>
 
   <!-- TAB 4: SETTINGS -->
   <section class="pane" id="pane-settings">
     <div class="card stack">
-      <div style="font-weight:700;font-size:16px">1. Cihaz Eşleştirme (iOS 27+)</div>
-      <div class="muted" id="pair-detail">Durum kontrol ediliyor...</div>
-      <div class="row">
-        <button class="sec" onclick="startPair(true)">Cihazı Eşleştir</button>
-        <button class="sec" onclick="checkVpn()">VPN Kontrol Et</button>
-      </div>
-    </div>
-
-    <div class="card stack">
-      <div style="font-weight:700;font-size:16px">2. Apple ID</div>
-      <div class="muted" id="apple-detail">Giriş yapılmadı. Şifreniz kaydedilmez.</div>
+      <div style="font-weight:800;font-size:16px">Apple ID Hesabı</div>
+      <div class="muted" id="apple-detail">Kontrol ediliyor...</div>
       <div id="login-form" class="stack">
         <input type="email" id="apple-email" placeholder="Apple ID (e-posta)">
-        <input type="password" id="apple-pass" placeholder="Apple ID şifresi">
-        <button onclick="doLogin()">Apple ID ile Giriş Yap</button>
+        <input type="password" id="apple-pass" placeholder="Apple ID şifresi (kaydedilmez)">
+        <button onclick="doLogin()">Giriş Yap</button>
       </div>
       <button class="danger" id="btn-logout" style="display:none" onclick="doLogout()">Oturumu Kapat</button>
     </div>
 
     <div class="card stack">
-      <div style="font-weight:700;font-size:16px">AltStore / SideStore Kaynakları (JSON)</div>
+      <div style="font-weight:800;font-size:16px">Cihaz & Tünel</div>
+      <div class="muted" id="pair-detail">Durum kontrol ediliyor...</div>
       <div class="row">
-        <input type="url" id="source-url" placeholder="https://apps.altstore.io">
+        <button class="soft" style="flex:1" onclick="startPair(true)">Cihazı Eşleştir</button>
+        <button class="sec" style="flex:1" onclick="checkVpn()">VPN Kontrol Et</button>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <div style="font-weight:800;font-size:16px">AltStore / SideStore Kaynakları</div>
+      <div class="muted">Tek tıkla popüler açık kaynak kataloglarını ekle:</div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="soft sm" onclick="addSourceUrl('https://apps.altstore.io')">+ AltStore Resmi</button>
+        <button class="soft sm" onclick="addSourceUrl('https://community-apps.sidestore.io/sidecommunity.json')">+ SideStore Community</button>
+      </div>
+      <div class="row">
+        <input type="url" id="source-url" placeholder="Özel JSON kaynak URL'si yapıştır">
         <button onclick="addSource()" style="flex:none">Ekle</button>
       </div>
       <div id="sources-list" class="stack"></div>
     </div>
 
-    <div class="card row" style="justify-content:space-between">
-      <div class="muted">Web sunucusunu durdur</div>
-      <button class="danger sm" onclick="quitServer()">Kapat</button>
+    <div class="card stack">
+      <div class="row" style="justify-content:space-between">
+        <div><b>Görünüm</b><div class="muted">Açık, koyu veya sistem teması</div></div>
+        <div class="row">
+          <button class="sec sm" onclick="setTheme('system')">Oto</button>
+          <button class="sec sm" onclick="setTheme('light')">Açık</button>
+          <button class="sec sm" onclick="setTheme('dark')">Koyu</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;padding-top:10px;border-top:1px solid var(--line)">
+        <div class="muted">Yerel web sunucusunu sonlandır</div>
+        <button class="danger sm" onclick="quitServer()">Kapat</button>
+      </div>
     </div>
   </section>
 </div>
 
+<!-- FLOATING GLASS TAB BAR -->
 <nav class="tabs">
-  <button class="active" id="tab-store" onclick="switchTab('store')"><span class="ico">🛍️</span>Mağaza</button>
-  <button id="tab-install" onclick="switchTab('install')"><span class="ico">📦</span>IPA Kur</button>
-  <button id="tab-apps" onclick="switchTab('apps')"><span class="ico">📱</span>Uygulamalar</button>
-  <button id="tab-settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Ayarlar</button>
+  <button class="active" id="tab-store" onclick="switchTab('store')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    Mağaza
+  </button>
+  <button id="tab-install" onclick="switchTab('install')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+    IPA Kur
+  </button>
+  <button id="tab-apps" onclick="switchTab('apps')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+    Uygulamalar
+  </button>
+  <button id="tab-settings" onclick="switchTab('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    Ayarlar
+  </button>
 </nav>
 
-<!-- TASK PROGRESS MODAL -->
+<!-- TASK PROGRESS SHEET -->
 <div class="overlay" id="task-modal">
-  <div class="modal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
     <h3 id="task-title">İşlem</h3>
     <div id="task-step" class="muted">Hazırlanıyor...</div>
     <div class="bar" id="task-bar-wrap" style="display:none"><div id="task-bar"></div></div>
-    <div id="task-err" class="err-box" style="display:none"></div>
-    <div id="task-ok" class="ok-box" style="display:none"></div>
-    <div class="row" style="justify-content:flex-end;margin-top:14px">
-      <button id="task-close" style="display:none" onclick="closeTask()">Tamam</button>
+    <div id="task-err" class="msg-box err" style="display:none"></div>
+    <div id="task-ok" class="msg-box ok" style="display:none"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px">
+      <button id="task-close" style="display:none;width:100%" onclick="closeTask()">Tamam</button>
     </div>
   </div>
 </div>
 
-<!-- QUESTION / 2FA MODAL -->
-<div class="overlay" id="q-modal" style="z-index:60">
-  <div class="modal stack">
-    <h3 id="q-title">Soru</h3>
+<!-- QUESTION / 2FA SHEET -->
+<div class="overlay" id="q-modal" style="z-index:70">
+  <div class="sheet stack">
+    <div class="sheet-handle"></div>
+    <h3 id="q-title">Doğrulama</h3>
     <div id="q-msg" class="muted"></div>
     <div id="q-code-wrap" class="stack" style="display:none">
-      <input type="text" id="q-code-input" inputmode="numeric" autocomplete="one-time-code" placeholder="6 haneli kod">
-      <div class="row" style="justify-content:flex-end">
-        <button class="sec" onclick="sendAnswer(null)">İptal</button>
-        <button onclick="sendAnswer(document.getElementById('q-code-input').value.trim())">Gönder</button>
+      <input type="text" id="q-code-input" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <div class="row">
+        <button class="sec" style="flex:1" onclick="sendAnswer(null)">İptal</button>
+        <button style="flex:2" onclick="sendAnswer(document.getElementById('q-code-input').value.trim())">Onayla</button>
       </div>
     </div>
     <div id="q-choices" class="stack" style="display:none"></div>
@@ -248,6 +558,15 @@ nav.tabs .ico { font-size: 18px; line-height: 1; }
 const TOKEN = "__IPACLI_TOKEN__";
 let STATE = null;
 let CURRENT_Q = null;
+let ACTIVE_CAT = "Tümü";
+
+// Theme persistence
+function setTheme(t) {
+  localStorage.setItem("ipacli_theme", t);
+  if (t === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+}
+setTheme(localStorage.getItem("ipacli_theme") || "system");
 
 async function api(path, body) {
   const res = await fetch(path, {
@@ -267,34 +586,40 @@ function switchTab(name) {
   }
 }
 
+function setInstallMode(m) {
+  document.getElementById("seg-file").classList.toggle("active", m === "file");
+  document.getElementById("seg-url").classList.toggle("active", m === "url");
+  document.getElementById("box-file").style.display = m === "file" ? "grid" : "none";
+  document.getElementById("box-url").style.display = m === "url" ? "grid" : "none";
+}
+
 function esc(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function renderState(s) {
   STATE = s;
-  document.getElementById("ver").textContent = "v" + s.version;
+  document.getElementById("ver").textContent = "v" + s.version + " · On-Device";
 
-  // Pills
   const dp = document.getElementById("dot-pair");
-  dp.className = "dot " + (s.setup.paired ? "ok" : "err");
+  dp.className = "stat-dot " + (s.setup.paired ? "ok" : "err");
   document.getElementById("txt-pair").textContent = s.setup.paired ? (s.setup.device_name || "Eşleşti") : "Eşleşmedi";
   document.getElementById("pair-detail").textContent = s.setup.paired
     ? "Eşleştirilen cihaz: " + s.setup.device_name
-    : "Henüz eşleştirilmedi. LocalDevVPN açıkken 'Cihazı Eşleştir' butonuna basın.";
+    : "Cihaz henüz eşleştirilmedi. LocalDevVPN açıkken eşleştirin.";
 
   const da = document.getElementById("dot-apple");
-  da.className = "dot " + (s.setup.signed_in ? "ok" : "err");
-  document.getElementById("txt-apple").textContent = s.setup.signed_in ? s.setup.email : "Apple ID Yok";
+  da.className = "stat-dot " + (s.setup.signed_in ? "ok" : "err");
+  document.getElementById("txt-apple").textContent = s.setup.signed_in ? s.setup.email.split("@")[0] : "Giriş Yok";
   document.getElementById("apple-detail").textContent = s.setup.signed_in
-    ? "Giriş yapıldı: " + s.setup.email + (s.setup.team_name ? " (" + s.setup.team_name + ")" : "")
+    ? "Aktif hesap: " + s.setup.email + (s.setup.team_name ? " · " + s.setup.team_name : "")
     : "Giriş yapılmadı. Şifreniz cihaz dışına çıkmaz ve kaydedilmez.";
   document.getElementById("login-form").style.display = s.setup.signed_in ? "none" : "grid";
   document.getElementById("btn-logout").style.display = s.setup.signed_in ? "inline-block" : "none";
 
   const dv = document.getElementById("dot-vpn");
-  dv.className = "dot " + (s.setup.vpn === true ? "ok" : s.setup.vpn === false ? "err" : "");
-  document.getElementById("txt-vpn").textContent = s.setup.vpn === true ? "VPN Bağlı" : s.setup.vpn === false ? "VPN Kapalı" : "VPN?";
+  dv.className = "stat-dot " + (s.setup.vpn === true ? "ok" : s.setup.vpn === false ? "err" : "");
+  document.getElementById("txt-vpn").textContent = s.setup.vpn === true ? "Bağlı" : s.setup.vpn === false ? "Kapalı" : "Kontrol...";
 
   renderCatalog();
   renderInstalled();
@@ -303,64 +628,101 @@ function renderState(s) {
   renderQuestion(s.question);
 }
 
+function setCat(cat) {
+  ACTIVE_CAT = cat;
+  renderCatalog();
+}
+
 function renderCatalog() {
   if (!STATE) return;
+  const cats = ["Tümü", ...new Set((STATE.catalog || []).map(a => a.category || "Diğer"))];
+  if (!cats.includes(ACTIVE_CAT)) ACTIVE_CAT = "Tümü";
+  document.getElementById("cat-chips").innerHTML = cats
+    .map(c => `<button class="chip ${c === ACTIVE_CAT ? "active" : ""}" onclick='setCat(${JSON.stringify(c)})'>${esc(c)}</button>`)
+    .join("");
+
   const q = (document.getElementById("search").value || "").toLowerCase().trim();
-  const list = STATE.catalog.filter(a => !q || a.name.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q) || a.source_name.toLowerCase().includes(q));
+  const installedIds = new Set((STATE.installed || []).map(i => i.original_id));
+  const list = (STATE.catalog || []).filter(a => {
+    if (ACTIVE_CAT !== "Tümü" && (a.category || "Diğer") !== ACTIVE_CAT) return false;
+    if (!q) return true;
+    return a.name.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q) || a.source_name.toLowerCase().includes(q);
+  });
+
+  document.getElementById("hero-card").style.display = (!q && ACTIVE_CAT === "Tümü") ? "block" : "none";
+
+  if (!list.length) {
+    document.getElementById("catalog-list").innerHTML = `<div class="card muted" style="text-align:center">Eşleşen uygulama bulunamadı.</div>`;
+    return;
+  }
+
   const groups = {};
   for (const a of list) (groups[a.category || "Diğer"] ||= []).push(a);
 
   let html = "";
   for (const [cat, apps] of Object.entries(groups)) {
-    html += `<div class="section-title">${esc(cat)}</div>`;
+    html += `<div class="section-head"><h3>${esc(cat)}</h3><span>${apps.length} uygulama</span></div><div class="app-list">`;
     for (const a of apps) {
       const letter = esc((a.name || "?")[0].toUpperCase());
-      const ico = a.icon_url
-        ? `<img src="${esc(a.icon_url)}" onerror="this.remove()">`
-        : letter;
+      const ico = a.icon_url ? `<img src="${esc(a.icon_url)}" onerror="this.remove()">` : letter;
+      const isInst = installedIds.has(a.id);
       html += `
-        <div class="card app-row">
+        <div class="app-card">
           <div class="app-ico">${ico}</div>
-          <div class="app-info">
-            <div class="app-name">${esc(a.name)} ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ""}</div>
+          <div class="app-body">
+            <div class="app-title">
+              ${esc(a.name)}
+              ${a.badge ? `<span class="tag">${esc(a.badge)}</span>` : ""}
+              ${isInst ? `<span class="tag ok">Kurulu</span>` : ""}
+            </div>
             <div class="app-sub">${esc(a.subtitle)}</div>
-            <div class="app-meta">${esc(a.version)} · ${esc(a.source_name)}</div>
+            <div class="app-meta">${esc(a.version || "Son sürüm")} · ${esc(a.source_name)}</div>
           </div>
-          <button class="sm" onclick='installCatalogApp(${JSON.stringify(a.download_url)})'>Kur</button>
+          <button class="get" onclick='installCatalogApp(${JSON.stringify(a.download_url)})'>${isInst ? "Güncelle" : "YÜKLE"}</button>
         </div>`;
     }
+    html += `</div>`;
   }
-  document.getElementById("catalog-list").innerHTML = html || `<div class="card muted">Eşleşen uygulama bulunamadı.</div>`;
+  document.getElementById("catalog-list").innerHTML = html;
 }
 
 function renderInstalled() {
   if (!STATE) return;
   const apps = STATE.installed || [];
+  document.getElementById("apps-summary").textContent = apps.length
+    ? `${apps.length} uygulama kurulu · 7 günlük profil takibi`
+    : "Henüz uygulama kurulmadı";
+
   if (!apps.length) {
-    document.getElementById("installed-list").innerHTML = `<div class="card muted">Henüz ipacli ile kurulmuş uygulama yok. Mağaza sekmesinden SideStore, AltStore veya LiveContainer kurabilirsin.</div>`;
+    document.getElementById("installed-list").innerHTML = `<div class="card muted" style="text-align:center;padding:26px">Mağaza veya IPA Kur sekmesinden ilk uygulamanı yükleyebilirsin.</div>`;
     return;
   }
   const now = STATE.now || Math.floor(Date.now() / 1000);
+  const week = 7 * 86400;
   document.getElementById("installed-list").innerHTML = apps.map(a => {
-    let rem = "Sınırsız";
+    let rem = "Sınırsız", pct = 100, color = "var(--ok)";
     if (a.expires > 0) {
-      if (a.expires <= now) rem = "Süresi doldu!";
+      if (a.expires <= now) { rem = "Süresi doldu — yenile!"; pct = 4; color = "var(--err)"; }
       else {
         const secs = a.expires - now;
-        rem = `${Math.floor(secs / 86400)} gün ${Math.floor((secs % 86400) / 3600)} saat kaldı`;
+        const d = Math.floor(secs / 86400), h = Math.floor((secs % 86400) / 3600);
+        rem = `${d} gün ${h} saat kaldı`;
+        pct = Math.max(6, Math.min(100, Math.round((secs / week) * 100)));
+        color = d < 1 ? "var(--err)" : d < 3 ? "var(--warn)" : "var(--ok)";
       }
     }
     return `
-      <div class="card app-row">
+      <div class="app-card" style="align-items:flex-start">
         <div class="app-ico">${esc((a.name || "?")[0].toUpperCase())}</div>
-        <div class="app-info">
-          <div class="app-name">${esc(a.name)} <span class="muted" style="font-weight:500">${esc(a.version)}</span></div>
-          <div class="app-meta">${esc(rem)}</div>
-          <div class="app-meta">${esc(a.bundle_id)}</div>
-        </div>
-        <div class="row">
-          <button class="sec sm" onclick='refreshApps(${JSON.stringify(a.bundle_id)})'>Yenile</button>
-          <button class="danger sm" onclick='deleteApp(${JSON.stringify(a.bundle_id)}, ${JSON.stringify(a.name)})'>Sil</button>
+        <div class="app-body">
+          <div class="app-title">${esc(a.name)} <span class="muted" style="font-weight:500">${esc(a.version)}</span></div>
+          <div class="app-meta" style="color:${color};font-weight:700">${esc(rem)}</div>
+          <div class="exp-bar"><div style="width:${pct}%;background:${color}"></div></div>
+          <div class="app-meta" style="margin-top:6px;word-break:break-all">${esc(a.bundle_id)}</div>
+          <div class="row" style="margin-top:10px">
+            <button class="soft sm" onclick='refreshApps(${JSON.stringify(a.bundle_id)})'>Yenile</button>
+            <button class="danger sm" onclick='deleteApp(${JSON.stringify(a.bundle_id)}, ${JSON.stringify(a.name)})'>Kaldır</button>
+          </div>
         </div>
       </div>`;
   }).join("");
@@ -370,10 +732,10 @@ function renderSources() {
   if (!STATE) return;
   const s = STATE.sources || [];
   document.getElementById("sources-list").innerHTML = s.map(x => `
-    <div class="row" style="justify-content:space-between;padding:8px 10px;background:var(--bg);border-radius:10px">
-      <div style="min-width:0"><div style="font-weight:600;font-size:14px">${esc(x.name)}</div><div class="muted" style="overflow:hidden;text-overflow:ellipsis">${esc(x.url)}</div></div>
+    <div class="row" style="justify-content:space-between;padding:10px 12px;background:var(--surface-2);border-radius:13px">
+      <div style="min-width:0"><div style="font-weight:700;font-size:13.5px">${esc(x.name)}</div><div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.url)}</div></div>
       <button class="danger sm" onclick='removeSource(${JSON.stringify(x.url)})'>Sil</button>
-    </div>`).join("") || `<div class="muted">Henüz özel kaynak eklenmedi (örnek: https://apps.altstore.io).</div>`;
+    </div>`).join("") || `<div class="muted">Henüz özel kaynak eklenmedi.</div>`;
 }
 
 function renderTask(t) {
@@ -395,7 +757,7 @@ function renderTask(t) {
   eb.textContent = t.error || "";
   ob.style.display = (t.done && !t.error) ? "block" : "none";
   ob.textContent = t.step || "Tamamlandı.";
-  document.getElementById("task-close").style.display = t.done ? "inline-block" : "none";
+  document.getElementById("task-close").style.display = t.done ? "block" : "none";
 }
 
 function renderQuestion(q) {
@@ -411,7 +773,7 @@ function renderQuestion(q) {
   if (q.kind === "code") {
     cw.style.display = "grid"; ch.style.display = "none";
     const inp = document.getElementById("q-code-input");
-    inp.value = ""; setTimeout(() => inp.focus(), 50);
+    inp.value = ""; setTimeout(() => inp.focus(), 60);
   } else {
     cw.style.display = "none"; ch.style.display = "grid";
     ch.innerHTML = (q.options || []).map(o => `<button class="sec" onclick='sendAnswer(${JSON.stringify(o)})'>${esc(o)}</button>`).join("");
@@ -441,13 +803,13 @@ async function installCatalogApp(url) {
 
 async function installUrl() {
   const url = document.getElementById("ipa-url").value.trim();
-  if (!url) return alert("Bir .ipa URL'si yapıştırın.");
+  if (!url) return alert("Bir .ipa linki yapıştırın.");
   await installCatalogApp(url);
 }
 
 function onFilePick() {
   const f = document.getElementById("ipa-file").files[0];
-  document.getElementById("file-label").textContent = f ? `${f.name} (${(f.size/1048576).toFixed(1)} MB)` : "Dokun ve .ipa dosyası seç";
+  document.getElementById("file-label").textContent = f ? `${f.name} (${(f.size/1048576).toFixed(1)} MB)` : ".ipa Dosyası Seç";
 }
 
 async function uploadIpa() {
@@ -472,7 +834,7 @@ async function uploadIpa() {
     if (!res.ok) throw new Error(d.error || "Yükleme hatası");
     poll();
   } catch (e) { alert(e.message); }
-  finally { btn.disabled = false; btn.textContent = "Seçili IPA'yı İmzala ve Kur"; }
+  finally { btn.disabled = false; btn.textContent = "İmzala ve Cihaza Kur"; }
 }
 
 async function startPair(player) {
@@ -495,6 +857,10 @@ async function deleteApp(bundleId, name) {
   if (!confirm(`${name} cihazdan kaldırılsın mı?`)) return;
   try { await api("/api/delete", { bundle_id: bundleId }); poll(); } catch (e) { alert(e.message); }
 }
+async function addSourceUrl(url) {
+  try { await api("/api/source/add", { url }); poll(); alert("Kaynak eklendi! Mağaza sekmesinden görebilirsin."); }
+  catch (e) { alert(e.message); }
+}
 async function addSource() {
   const url = document.getElementById("source-url").value.trim();
   if (!url) return;
@@ -513,7 +879,7 @@ async function closeTask() {
 async function quitServer() {
   if (!confirm("ipacli web sunucusu kapatılsın mı?")) return;
   await api("/api/quit", {}).catch(() => {});
-  document.body.innerHTML = "<div style='padding:40px;text-align:center'><h2>ipacli kapatıldı</h2><p>Tekrar açmak için Open Minis'te <b>ipacli web</b> yazın.</p></div>";
+  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>ipacli kapatıldı</h2><p class='muted'>Tekrar açmak için Open Minis'te <b>ipacli web</b> yazın.</p></div>";
 }
 
 async function poll() {
