@@ -6,560 +6,449 @@
 <title>Pamir</title>
 <style>
 :root {
-  --bg: #F5F7FC;
-  --ink: #0B1220;
-  --ink-2: #475569;
-  --muted: #64748B;
-  --glass-bg: rgba(255, 255, 255, 0.62);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --glass-pill: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --hairline: rgba(15, 23, 42, 0.065);
-  --spec: inset 0 1.5px 1px rgba(255, 255, 255, 0.96), inset 0 -1px 1px rgba(255, 255, 255, 0.35);
-  --shadow: 0 10px 30px rgba(30, 58, 138, 0.065), 0 2px 8px rgba(15, 23, 42, 0.035);
-  --shadow-float: 0 16px 42px rgba(15, 23, 42, 0.13), 0 2px 8px rgba(15, 23, 42, 0.05);
-  --accent: #007AFF;
-  --accent-soft: rgba(0, 122, 255, 0.11);
-  --ok: #16A34A;
-  --ok-soft: rgba(22, 163, 74, 0.12);
-  --warn: #D97706;
-  --err: #E11D48;
-  --err-soft: rgba(225, 29, 72, 0.11);
-  --blur: blur(34px) saturate(210%);
+  --bg: #FFFFFF;
+  --grouped: #F2F2F7;
+  --cell: #FFFFFF;
+  --ink: #000000;
+  --ink-2: #3C3C43;
+  --muted: #8E8E93;
+  --sep: rgba(60, 60, 67, 0.14);
+  --fill: #F2F2F7;
+  --blue: #007AFF;
+  --green: #34C759;
+  --orange: #FF9500;
+  --red: #FF3B30;
   color-scheme: light;
 }
-:root[data-theme="dark"] {
-  --bg: #0A0F1C;
-  --ink: #F8FAFC;
-  --ink-2: #CBD5E1;
-  --muted: #94A3B8;
-  --glass-bg: rgba(26, 36, 58, 0.58);
-  --glass-strong: rgba(30, 41, 66, 0.82);
-  --glass-pill: rgba(30, 41, 66, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --hairline: rgba(255, 255, 255, 0.08);
-  --spec: inset 0 1.5px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
-  --shadow-float: 0 18px 46px rgba(0, 0, 0, 0.55);
-  --accent: #3898FF;
-  --accent-soft: rgba(56, 152, 255, 0.18);
-  --ok: #22C55E;
-  --ok-soft: rgba(34, 197, 94, 0.18);
-  --err: #FB7185;
-  --err-soft: rgba(251, 113, 133, 0.16);
-  color-scheme: dark;
-}
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  padding: env(safe-area-inset-top) 0 calc(112px + env(safe-area-inset-bottom));
-  overflow-x: hidden;
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) 0 calc(114px + env(safe-area-inset-bottom));
+  transition: background .18s ease;
 }
+body.grouped { background: var(--grouped); }
+.wrap { max-width: 580px; margin: 0 auto; padding: 8px 20px 0; }
 
-/* Luminous iOS 27 Ambient Light Canvas */
-.ambient {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-}
-.blob {
-  position: absolute; border-radius: 50%; filter: blur(72px); opacity: .82;
-}
-.blob.b1 { width: 340px; height: 340px; top: -110px; left: -90px; background: #CFE6FF; }
-.blob.b2 { width: 300px; height: 300px; top: 40px; right: -100px; background: #E7DBFF; }
-.blob.b3 { width: 320px; height: 320px; bottom: 80px; left: -80px; background: #FFE7D9; }
-.blob.b4 { width: 260px; height: 260px; bottom: -60px; right: -40px; background: #D3F4EC; }
-:root[data-theme="dark"] .blob { opacity: .26; }
-:root[data-theme="dark"] .blob.b1 { background: #1D4ED8; }
-:root[data-theme="dark"] .blob.b2 { background: #6D28D9; }
-:root[data-theme="dark"] .blob.b3 { background: #0E7490; }
-:root[data-theme="dark"] .blob.b4 { background: #1E3A8A; }
-
-.wrap { max-width: 600px; margin: 0 auto; padding: 14px 16px 0; }
-
-/* Liquid Glass Surface Primitive */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--spec), var(--shadow);
-}
-
-/* iOS 27 Large Navigation Header */
+/* Navigation Header */
 .nav-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  padding: 6px 4px 14px; gap: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 0 12px; gap: 12px;
 }
-.nav-head h1 {
-  margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05;
+.nav-head.lined { border-bottom: 0.5px solid var(--sep); }
+.nav-head h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
+.profile-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 0;
+  background: var(--fill); color: var(--blue); font: 700 14px inherit;
+  display: grid; place-items: center; position: relative; cursor: pointer;
 }
-.nav-sub { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-.avatar-pill {
-  display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px;
-  border-radius: 99px; font-size: 12.5px; font-weight: 700; color: var(--ink);
-  cursor: pointer; transition: transform .14s ease;
+.profile-dot {
+  width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bg);
+  position: absolute; right: -1px; bottom: -1px; background: var(--muted);
 }
-.avatar-pill:active { transform: scale(.95); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
-.dot.err { background: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+.profile-dot.ok { background: var(--green); }
+.profile-dot.err { background: var(--red); }
 
-/* Status Capsules */
-.capsules {
-  display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 14px; scrollbar-width: none;
+/* Real Apple iOS 27 Liquid Glass Floating Chrome */
+.liquid-glass {
+  position: relative;
+  background: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(26px) saturate(195%) url(#liquid-refract);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 0.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -0.5px 1px rgba(0, 0, 0, 0.06),
+    0 10px 30px rgba(0, 0, 0, 0.11),
+    0 1px 3px rgba(0, 0, 0, 0.06);
 }
-.capsules::-webkit-scrollbar { display: none; }
-.cap {
-  flex: none; display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
-  color: var(--ink); cursor: pointer; transition: transform .12s;
-}
-.cap:active { transform: scale(.96); }
-
-/* Editorial Liquid Glass Spotlight Card */
-.spotlight {
-  position: relative; border-radius: 28px; padding: 18px; margin-bottom: 16px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.82) 0%, rgba(235,245,255,0.72) 55%, rgba(243,236,255,0.74) 100%);
-  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  border: 1px solid rgba(255,255,255,0.92);
-  box-shadow: inset 0 2px 2px rgba(255,255,255,1), 0 14px 36px rgba(37, 99, 235, 0.11);
-}
-:root[data-theme="dark"] .spotlight {
-  background: linear-gradient(135deg, rgba(30,58,138,0.55) 0%, rgba(55,48,163,0.45) 100%);
-  border-color: rgba(255,255,255,0.2);
-  box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.25), 0 16px 36px rgba(0,0,0,0.45);
-}
-.spot-kicker {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--accent); background: var(--accent-soft); padding: 4px 10px;
-  border-radius: 99px; margin-bottom: 12px;
-}
-.spot-row { display: flex; align-items: center; gap: 14px; }
-.spot-ico {
-  width: 62px; height: 62px; border-radius: 17px; flex: none; overflow: hidden;
-  background: linear-gradient(145deg, #38BDF8, #3B82F6); color: #fff;
-  display: grid; place-items: center; font-weight: 800; font-size: 24px;
-  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.24);
-}
-.spot-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.spot-title { font-size: 19px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
-.spot-sub { font-size: 13px; color: var(--ink-2); margin: 3px 0 0; line-height: 1.35; }
-.spot-cta {
-  margin-top: 14px; width: 100%; padding: 12px; border-radius: 16px; border: 0;
-  background: var(--accent); color: #fff; font: 700 14.5px inherit; cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28); transition: transform .12s;
-}
-.spot-cta:active { transform: scale(.98); }
-
-/* Search Pill */
-.search-wrap { position: relative; margin-bottom: 12px; }
-.search-wrap input {
-  width: 100%; padding: 12px 16px 12px 42px; border-radius: 99px;
-  background: var(--glass-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--glass-border); box-shadow: var(--spec), 0 4px 16px rgba(15,23,42,.04);
-  color: var(--ink); font: 15px inherit; outline: none;
-}
-.search-wrap input:focus { border-color: rgba(0,122,255,.45); }
-.search-wrap svg {
-  position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
-  width: 17px; height: 17px; color: var(--muted); pointer-events: none;
+.liquid-glass::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.18) 100%);
 }
 
-/* Category Filter Pills */
-.chips {
-  display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none;
+/* Split Floating Liquid Glass Bar (NSGlassEffectContainerView pattern) */
+.dock {
+  position: fixed; left: 18px; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 430px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; z-index: 40;
 }
+.dock-capsule {
+  flex: 1; border-radius: 99px; padding: 4px;
+  display: grid; grid-template-columns: repeat(3, 1fr); position: relative;
+}
+/* Fluid sliding active glass lens inside the container */
+.dock-lens {
+  position: absolute; top: 4px; bottom: 4px; left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 2px 10px rgba(0,0,0,0.08);
+  transition: transform .28s cubic-bezier(.22, 1.15, .36, 1), opacity .18s;
+  pointer-events: none;
+}
+.dock-tab {
+  position: relative; z-index: 2; border: 0; background: transparent;
+  padding: 7px 4px; border-radius: 99px; cursor: pointer;
+  display: grid; gap: 2px; place-items: center;
+  font: 600 10px/1.1 inherit; color: #1C1C1E; transition: color .18s, transform .12s;
+}
+.dock-tab svg { width: 21px; height: 21px; }
+.dock-tab.active { color: var(--blue); }
+.dock-tab:active { transform: scale(.93); }
+
+.dock-orb {
+  width: 56px; height: 56px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; color: #1C1C1E; cursor: pointer;
+  transition: transform .14s cubic-bezier(.22, 1.2, .36, 1), color .15s;
+}
+.dock-orb svg { position: relative; z-index: 2; width: 21px; height: 21px; }
+.dock-orb.active { color: var(--blue); background: rgba(255, 255, 255, 0.86); }
+.dock-orb:active { transform: scale(.91); }
+
+/* Editorial Today Card */
+.today-card {
+  margin: 16px 0 22px; border-radius: 22px; overflow: hidden; cursor: pointer;
+  background: linear-gradient(160deg, #1C1C1E 0%, #2C2C2E 58%, #3A3A3C 100%);
+  box-shadow: 0 12px 28px rgba(0,0,0,.14); transition: transform .16s ease;
+}
+.today-card:active { transform: scale(.985); }
+.today-top { padding: 20px 20px 16px; color: #fff; }
+.today-kicker { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+.today-title { margin: 4px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.today-sub { margin: 6px 0 0; font-size: 13.5px; opacity: .76; line-height: 1.35; }
+.today-bar {
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: rgba(255,255,255,.11); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+}
+.today-app { display: flex; align-items: center; gap: 11px; min-width: 0; color: #fff; }
+.today-app img, .today-app .fallback-ico {
+  width: 44px; height: 44px; border-radius: 11px; flex: none; object-fit: cover;
+  background: #fff; color: #000; display: grid; place-items: center; font-weight: 700;
+}
+
+/* Category Pills */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--glass-border);
-  background: var(--glass-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-  box-shadow: var(--spec); color: var(--ink-2); font: 600 13px inherit; cursor: pointer;
-  transition: all .15s ease;
+  flex: none; border: 0; border-radius: 99px; padding: 7px 14px;
+  font: 600 13px inherit; background: var(--fill); color: #1C1C1E; cursor: pointer;
 }
-.chip.active {
-  background: var(--ink); color: var(--bg); border-color: transparent;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
-}
+.chip.active { background: #000; color: #fff; }
 
-/* Grouped iOS Inset List Card */
-.group-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  padding: 12px 8px 8px;
-}
-.group-head h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-.group-head span { font-size: 12px; color: var(--muted); font-weight: 600; }
+/* App Store Rows */
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 0 4px; }
+.sec-head h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+.sec-head span { font-size: 13px; color: var(--muted); }
 
-.glass-group {
-  border-radius: 26px; overflow: hidden; margin-bottom: 14px;
-}
 .app-row {
-  display: flex; align-items: center; gap: 13px; padding: 13px 15px;
-  border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center; gap: 12px; padding: 11px 0;
+  border-bottom: 0.5px solid var(--sep);
 }
 .app-row:last-child { border-bottom: 0; }
 .app-ico {
-  width: 54px; height: 54px; border-radius: 14px; flex: none; overflow: hidden;
-  background: linear-gradient(145deg, rgba(0,122,255,.14), rgba(139,92,246,.16));
-  color: var(--accent); font-weight: 800; font-size: 21px; display: grid; place-items: center;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  width: 56px; height: 56px; border-radius: 13px; flex: none; overflow: hidden;
+  background: var(--fill); color: var(--ink-2); font-weight: 700; font-size: 20px;
+  display: grid; place-items: center; border: 0.5px solid rgba(0,0,0,.06);
 }
 .app-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .app-body { flex: 1; min-width: 0; }
-.app-name { font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
-.badge.ok { background: var(--ok-soft); color: var(--ok); }
-.app-sub {
-  color: var(--muted); font-size: 12.5px; margin-top: 2px;
-  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-}
-.app-meta { color: var(--muted); font-size: 11.5px; margin-top: 3px; font-weight: 500; }
+.app-name { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.app-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-/* Cards & Buttons */
-.card { border-radius: 26px; padding: 16px; margin-bottom: 14px; }
-button {
-  border: 0; border-radius: 99px; padding: 11px 18px; font: 700 14px inherit;
-  cursor: pointer; background: var(--accent); color: #fff;
-  transition: transform .12s ease, opacity .15s;
+.ios-get {
+  border: 0; border-radius: 99px; padding: 6px 16px; flex: none;
+  background: var(--fill); color: var(--blue); font: 700 13px inherit; cursor: pointer;
+  transition: transform .12s, background .12s;
 }
-button:active { transform: scale(.96); }
-button:disabled { opacity: .5; cursor: not-allowed; }
-button.get {
-  padding: 7px 16px; font-size: 13px; background: var(--accent-soft); color: var(--accent); flex: none;
-}
-button.ghost { background: rgba(15,23,42,.06); color: var(--ink); }
-:root[data-theme="dark"] button.ghost { background: rgba(255,255,255,.1); }
-button.danger { background: var(--err-soft); color: var(--err); }
-button.sm { padding: 7px 14px; font-size: 12.5px; }
+.ios-get:active { transform: scale(.94); background: #E5E5EA; }
+.ios-get.white { background: #fff; color: var(--blue); }
+.ios-link { border: 0; background: transparent; color: var(--blue); font: 600 15px inherit; padding: 4px; cursor: pointer; }
+.ios-link.red { color: var(--red); }
 
-/* Segmented Glass Pill */
-.seg {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
-  border-radius: 99px; margin-bottom: 14px;
+/* Authentic iOS Inset Grouped Lists (Apps & Settings) */
+.grp-label {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--muted); padding: 14px 16px 6px;
 }
-.seg button {
-  background: transparent; color: var(--muted); padding: 9px; font-size: 13.5px; border-radius: 99px;
+.ios-group {
+  background: var(--cell); border-radius: 16px; overflow: hidden; margin-bottom: 8px;
 }
-.seg button.active {
-  background: var(--glass-strong); color: var(--ink);
-  box-shadow: var(--spec), 0 4px 12px rgba(15,23,42,.08);
+.ios-cell {
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 15px;
+}
+.ios-cell + .ios-cell { border-top: 0.5px solid var(--sep); }
+.ios-cell input[type="text"], .ios-cell input[type="email"], .ios-cell input[type="password"], .ios-cell input[type="url"] {
+  width: 100%; border: 0; background: transparent; font: 15px inherit; color: var(--ink); outline: none;
 }
 
-/* Inputs & Switches */
-input[type="text"], input[type="email"], input[type="password"], input[type="url"] {
-  width: 100%; padding: 12px 15px; border-radius: 16px; border: 1px solid var(--hairline);
-  background: rgba(255,255,255,0.65); color: var(--ink); font: 15px inherit; outline: none;
+/* Native iOS Switch */
+.ios-sw { position: relative; width: 51px; height: 31px; flex: none; display: inline-block; }
+.ios-sw input { opacity: 0; width: 0; height: 0; }
+.ios-sw span { position: absolute; inset: 0; border-radius: 99px; background: #E9E9EB; transition: .2s; cursor: pointer; }
+.ios-sw span::before {
+  content: ""; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px;
+  border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.08); transition: .2s;
 }
-:root[data-theme="dark"] input[type="text"],
-:root[data-theme="dark"] input[type="email"],
-:root[data-theme="dark"] input[type="password"],
-:root[data-theme="dark"] input[type="url"] { background: rgba(15,23,42,0.55); }
-input:focus { border-color: var(--accent); }
+.ios-sw input:checked + span { background: var(--green); }
+.ios-sw input:checked + span::before { transform: translateX(20px); }
 
-.switch-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 11px 0; border-bottom: 1px solid var(--hairline);
+/* Search field */
+.search-bar {
+  position: relative; margin: 4px 0 14px;
 }
-.switch-row:last-of-type { border-bottom: 0; }
-.switch-row b { display: block; font-size: 14.5px; }
-.switch-row small { display: block; font-size: 12px; color: var(--muted); }
-.switch { position: relative; width: 50px; height: 30px; flex: none; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider {
-  position: absolute; inset: 0; border-radius: 99px; background: rgba(15,23,42,.12);
-  transition: .22s; cursor: pointer;
+.search-bar input {
+  width: 100%; border: 0; border-radius: 12px; background: rgba(118,118,128,.12);
+  padding: 10px 12px 10px 36px; font: 15px inherit; color: var(--ink); outline: none;
 }
-.slider::before {
-  content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px;
-  border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.18); transition: .22s;
-}
-.switch input:checked + .slider { background: #34C759; }
-.switch input:checked + .slider::before { transform: translateX(20px); }
+.search-bar svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); }
 
-.dropzone {
-  display: grid; place-items: center; text-align: center; gap: 6px;
-  border: 1.5px dashed rgba(0,122,255,.32); border-radius: 20px; padding: 26px 16px;
-  background: rgba(0,122,255,.04); cursor: pointer;
-}
-.drop-ico {
-  width: 50px; height: 50px; border-radius: 16px; background: var(--accent-soft);
-  color: var(--accent); display: grid; place-items: center;
-}
-
-.exp-bar { height: 5px; border-radius: 99px; background: rgba(15,23,42,.08); overflow: hidden; margin-top: 7px; }
-.exp-bar > div { height: 100%; border-radius: 99px; }
-
-/* iOS 27 Floating Liquid Glass Pill Tab Bar */
-nav.tabs {
-  position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom));
-  max-width: 440px; margin: 0 auto;
-  background: var(--glass-pill);
-  backdrop-filter: blur(40px) saturate(220%); -webkit-backdrop-filter: blur(40px) saturate(220%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--spec), var(--shadow-float);
-  border-radius: 34px; padding: 6px;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; z-index: 40;
-}
-nav.tabs button {
-  background: transparent; color: var(--ink-2); border-radius: 28px;
-  padding: 8px 4px; font-size: 10.5px; font-weight: 700; display: grid; gap: 3px; place-items: center;
-  transition: all .18s ease;
-}
-nav.tabs button svg { width: 21px; height: 21px; stroke-width: 2; }
-nav.tabs button.active {
-  background: var(--glass-strong); color: var(--accent);
-  box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.95), 0 4px 14px rgba(15,23,42,.09);
-}
-:root[data-theme="dark"] nav.tabs button.active {
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 4px 14px rgba(0,0,0,.35);
-}
-
-.pane { display: none; animation: fade .18s ease; }
+/* Panes */
+.pane { display: none; }
 .pane.active { display: block; }
-@keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
-/* Liquid Glass Bottom Sheets */
+/* Native iOS Sheet Modals */
 .overlay {
-  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.28);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 70;
+  position: fixed; inset: 0; background: rgba(0,0,0,.32);
+  display: none; align-items: flex-end; justify-content: center; padding: 12px; z-index: 80;
 }
 .overlay.show { display: flex; }
 .sheet {
-  width: 100%; max-width: 480px; border-radius: 32px;
-  background: var(--glass-strong); backdrop-filter: blur(44px) saturate(220%); -webkit-backdrop-filter: blur(44px) saturate(220%);
-  border: 1px solid var(--glass-border); box-shadow: var(--spec), var(--shadow-float);
-  padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
-  animation: rise .22s cubic-bezier(.2,.9,.3,1);
+  width: 100%; max-width: 460px; background: #fff; border-radius: 28px;
+  padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  animation: rise .2s cubic-bezier(.2,.9,.3,1);
 }
-@keyframes rise { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
-.handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(15,23,42,.15); margin: 0 auto 14px; }
-.sheet h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-.bar { height: 8px; border-radius: 99px; background: rgba(15,23,42,.08); overflow: hidden; margin: 14px 0; }
-.bar > div { height: 100%; background: var(--accent); width: 0%; transition: width .2s; border-radius: 99px; }
-.msg-box { padding: 12px 14px; border-radius: 16px; font-size: 13.5px; font-weight: 600; margin-top: 10px; word-break: break-word; }
-.msg-box.err { background: var(--err-soft); color: var(--err); }
-.msg-box.ok { background: var(--ok-soft); color: var(--ok); }
-.otp-input { text-align: center; font-size: 26px !important; font-weight: 800; letter-spacing: .28em; padding: 14px !important; }
-
+@keyframes rise { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.handle { width: 38px; height: 4px; border-radius: 99px; background: #E5E5EA; margin: 0 auto 14px; }
+.sheet h3 { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
+.bar { height: 6px; border-radius: 99px; background: var(--fill); overflow: hidden; margin: 14px 0; }
+.bar > div { height: 100%; background: var(--blue); width: 0%; transition: width .2s; border-radius: 99px; }
+.btn-primary {
+  width: 100%; border: 0; border-radius: 14px; padding: 13px; background: var(--blue);
+  color: #fff; font: 600 15px inherit; cursor: pointer;
+}
+.btn-sec {
+  width: 100%; border: 0; border-radius: 14px; padding: 13px; background: var(--fill);
+  color: var(--ink); font: 600 15px inherit; cursor: pointer;
+}
+.msg { padding: 11px 13px; border-radius: 12px; font-size: 13.5px; font-weight: 500; margin-top: 10px; word-break: break-word; }
+.msg.err { background: rgba(255,59,48,.1); color: var(--red); }
+.msg.ok { background: rgba(52,199,89,.12); color: #15803D; }
+.otp {
+  width: 100%; border: 1px solid var(--sep); border-radius: 14px; background: var(--fill);
+  text-align: center; font: 700 26px inherit; letter-spacing: .28em; padding: 12px; outline: none;
+}
 .row { display: flex; gap: 8px; align-items: center; }
 .stack { display: grid; gap: 10px; }
 .muted { color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
-<div class="ambient">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
-</div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
 
 <div class="wrap">
-  <header class="nav-head">
-    <div>
-      <h1>Pamir</h1>
-      <div class="nav-sub" id="ver">v0.4.0 · Liquid Glass</div>
-    </div>
-    <div class="avatar-pill glass" onclick="switchTab('settings')">
-      <span class="dot" id="dot-apple"></span>
-      <span id="txt-apple">Apple ID</span>
-    </div>
-  </header>
-
-  <div class="capsules">
-    <div class="cap glass" onclick="switchTab('settings')"><span class="dot" id="dot-pair"></span><span id="txt-pair">Cihaz</span></div>
-    <div class="cap glass" onclick="checkVpn()"><span class="dot" id="dot-vpn"></span><span id="txt-vpn">LocalDevVPN</span></div>
-    <div class="cap glass" onclick="switchTab('install')"><span>+ Özel IPA</span></div>
-  </div>
-
   <!-- TAB 1: STORE -->
   <section class="pane active" id="pane-store">
-    <div class="spotlight" id="hero-card">
-      <div class="spot-kicker">Öne Çıkan · Sınırsız IPA</div>
-      <div class="spot-row">
-        <div class="spot-ico">
-          <img src="https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/LiveContainer/Assets.xcassets/AppIcon.appiconset/AppIcon.png" onerror="this.remove()">
-        </div>
-        <div>
-          <h2 class="spot-title">LiveContainer + SideStore</h2>
-          <p class="spot-sub">3 uygulama limitini aş: tek slot içinde sınırsız IPA çalıştır ve cihazdan yenile.</p>
-        </div>
-      </div>
-      <button class="spot-cta" onclick="installCatalogApp('https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer%2BSideStore.ipa')">Tek Tıkla Yükle</button>
-    </div>
+    <header class="nav-head lined">
+      <h1>Pamir</h1>
+      <button class="profile-btn" onclick="switchTab('settings')" aria-label="Hesap">
+        <span id="avatar-letter">P</span>
+        <span class="profile-dot" id="profile-dot"></span>
+      </button>
+    </header>
 
-    <div class="search-wrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="search" placeholder="Uygulama veya repo ara..." oninput="renderCatalog()">
+    <div class="today-card" id="today-card" onclick="installCatalogApp('https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer%2BSideStore.ipa', 'https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png')">
+      <div class="today-top">
+        <div class="today-kicker">ÖNE ÇIKAN</div>
+        <h2 class="today-title">3 Uygulama Limitini Aş</h2>
+        <p class="today-sub">LiveContainer ile tek uygulama yuvasında sınırsız IPA çalıştır.</p>
+      </div>
+      <div class="today-bar">
+        <div class="today-app">
+          <img src="https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png" alt="LiveContainer" onerror="this.style.display='none'">
+          <div style="min-width:0">
+            <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">LiveContainer + SideStore</div>
+            <div style="font-size:12px;opacity:.68">Araçlar · Ücretsiz</div>
+          </div>
+        </div>
+        <span class="ios-get white">Yükle</span>
+      </div>
     </div>
 
     <div class="chips" id="cat-chips"></div>
+    <div class="sec-head"><h2 id="list-heading">Öne Çıkanlar</h2><span id="list-count"></span></div>
     <div id="catalog-list"></div>
   </section>
 
-  <!-- TAB 2: INSTALL IPA -->
-  <section class="pane" id="pane-install">
-    <div class="seg glass">
-      <button class="active" id="seg-file" onclick="setInstallMode('file')">Dosyalardan</button>
-      <button id="seg-url" onclick="setInstallMode('url')">Linkten</button>
-    </div>
+  <!-- TAB 2: APPS + IPA INSTALL -->
+  <section class="pane" id="pane-apps">
+    <header class="nav-head">
+      <h1>Uygulamalar</h1>
+      <button class="ios-link" onclick="refreshApps('')">Yenile</button>
+    </header>
 
-    <div class="card glass stack" id="box-file">
-      <label class="dropzone" for="ipa-file">
-        <div class="drop-ico">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </div>
-        <div id="file-label" style="font-weight:700;font-size:15.5px">.ipa Dosyası Seç</div>
-        <div class="muted">iPhone Dosyalar uygulamasından doğrudan yükle</div>
+    <div class="grp-label" id="apps-heading">CİHAZDA KURULU</div>
+    <div class="ios-group" id="installed-list"></div>
+
+    <div class="grp-label">DIŞARIDAN IPA KUR</div>
+    <div class="ios-group">
+      <label class="ios-cell" for="ipa-file" style="cursor:pointer">
+        <span id="file-label" style="color:var(--blue);font-weight:500">Dosyalar'dan .ipa Seç…</span>
+        <span style="color:#C7C7CC;font-size:18px">›</span>
         <input type="file" id="ipa-file" accept=".ipa,application/octet-stream" style="display:none" onchange="onFilePick()">
       </label>
-      <button onclick="uploadIpa()" id="btn-upload">İmzala ve Kur</button>
-    </div>
-
-    <div class="card glass stack" id="box-url" style="display:none">
-      <div style="font-weight:700;font-size:16px">Doğrudan .ipa Linki</div>
-      <input type="url" id="ipa-url" placeholder="https://ornek.com/uygulama.ipa">
-      <button onclick="installUrl()">İndir, İmzala ve Kur</button>
-    </div>
-
-    <div class="card glass">
-      <div style="font-weight:800;font-size:15.5px;margin-bottom:4px">İmzalama Ayarları</div>
-      <div class="switch-row">
-        <div>
-          <b>Eklentileri Kaldır</b>
-          <small>Haftalık App ID limitinden tasarruf eder</small>
-        </div>
-        <label class="switch"><input type="checkbox" id="opt-ext"><span class="slider"></span></label>
+      <div class="ios-cell" id="upload-row" style="display:none">
+        <button class="btn-primary" id="btn-upload" onclick="uploadIpa()">Seçili IPA'yı İmzala ve Kur</button>
       </div>
-      <div class="switch-row">
-        <div>
-          <b>Yüksek Bellek (RAM)</b>
-          <small>Emülatörler için Increased Memory Limit</small>
-        </div>
-        <label class="switch"><input type="checkbox" id="opt-ram"><span class="slider"></span></label>
+      <div class="ios-cell">
+        <input type="url" id="ipa-url" placeholder="https://.../uygulama.ipa">
+        <button class="ios-get" onclick="installUrl()">Kur</button>
       </div>
-      <div style="padding-top:10px">
+      <div class="ios-cell">
+        <div><div>Eklentileri Kaldır</div><div class="muted" style="font-size:12px">App ID tasarrufu sağlar</div></div>
+        <label class="ios-sw"><input type="checkbox" id="opt-ext"><span></span></label>
+      </div>
+      <div class="ios-cell">
+        <div><div>Yüksek Bellek (RAM)</div><div class="muted" style="font-size:12px">Increased Memory Limit</div></div>
+        <label class="ios-sw"><input type="checkbox" id="opt-ram"><span></span></label>
+      </div>
+      <div class="ios-cell">
         <input type="text" id="opt-bid" placeholder="Özel Bundle ID (isteğe bağlı)">
       </div>
     </div>
   </section>
 
-  <!-- TAB 3: MY APPS -->
-  <section class="pane" id="pane-apps">
-    <div class="card glass row" style="justify-content:space-between">
-      <div>
-        <div style="font-weight:800;font-size:17px">Uygulamalarım</div>
-        <div class="muted" id="apps-summary">Yükleniyor...</div>
+  <!-- TAB 3: SETTINGS -->
+  <section class="pane" id="pane-settings">
+    <header class="nav-head">
+      <h1>Ayarlar</h1>
+    </header>
+
+    <div class="grp-label">APPLE ID</div>
+    <div class="ios-group">
+      <div class="ios-cell" id="apple-signed-row" style="display:none">
+        <div style="min-width:0">
+          <div id="apple-email-txt" style="font-weight:600"></div>
+          <div id="apple-team-txt" class="muted" style="font-size:12.5px"></div>
+        </div>
+        <button class="ios-link red" onclick="doLogout()">Çıkış</button>
       </div>
-      <button class="sm" onclick="refreshApps('')">Tümünü Yenile</button>
+      <div id="login-form">
+        <div class="ios-cell"><input type="email" id="apple-email" placeholder="Apple ID (e-posta)"></div>
+        <div class="ios-cell"><input type="password" id="apple-pass" placeholder="Şifre (kaydedilmez)"></div>
+        <div class="ios-cell"><button class="ios-link" style="padding:0" onclick="doLogin()">Apple ID ile Giriş Yap</button></div>
+      </div>
     </div>
-    <div id="installed-list"></div>
+
+    <div class="grp-label">BAĞLANTI</div>
+    <div class="ios-group">
+      <div class="ios-cell">
+        <span>Cihaz Eşleştirme</span>
+        <span id="pair-status" class="muted"></span>
+      </div>
+      <div class="ios-cell" style="cursor:pointer" onclick="startPair(true)">
+        <span style="color:var(--blue)">Cihazı Yeniden Eşleştir</span>
+        <span style="color:#C7C7CC;font-size:18px">›</span>
+      </div>
+      <div class="ios-cell" style="cursor:pointer" onclick="checkVpn()">
+        <span>LocalDevVPN</span>
+        <span id="vpn-status" class="muted">Kontrol et</span>
+      </div>
+    </div>
+
+    <div class="grp-label">IPA REPOLARI</div>
+    <div class="ios-group" id="sources-list"></div>
+    <div class="ios-group">
+      <div class="ios-cell">
+        <input type="url" id="source-url" placeholder="Yeni JSON repo URL'si ekle">
+        <button class="ios-get" onclick="addSource()">Ekle</button>
+      </div>
+      <div class="ios-cell" style="cursor:pointer" onclick="reloadSources()">
+        <span style="color:var(--blue)">Repoları Yenile</span>
+      </div>
+    </div>
+
+    <div class="grp-label">PAMİR</div>
+    <div class="ios-group">
+      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.0</span></div>
+      <div class="ios-cell" style="cursor:pointer" onclick="quitServer()"><span style="color:var(--red)">Pamir Sunucusunu Kapat</span></div>
+    </div>
   </section>
 
-  <!-- TAB 4: SETTINGS -->
-  <section class="pane" id="pane-settings">
-    <div class="card glass stack">
-      <div style="font-weight:800;font-size:16px">Apple ID</div>
-      <div class="muted" id="apple-detail">Kontrol ediliyor...</div>
-      <div id="login-form" class="stack">
-        <input type="email" id="apple-email" placeholder="Apple ID (e-posta)">
-        <input type="password" id="apple-pass" placeholder="Apple ID şifresi (kaydedilmez)">
-        <button onclick="doLogin()">Giriş Yap</button>
-      </div>
-      <button class="danger" id="btn-logout" style="display:none" onclick="doLogout()">Oturumu Kapat</button>
+  <!-- TAB 4: SEARCH -->
+  <section class="pane" id="pane-search">
+    <header class="nav-head">
+      <h1>Ara</h1>
+    </header>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="search-input" placeholder="Uygulama, emülatör veya repo" oninput="renderSearch()">
     </div>
-
-    <div class="card glass stack">
-      <div style="font-weight:800;font-size:16px">Cihaz & Tünel</div>
-      <div class="muted" id="pair-detail">Durum kontrol ediliyor...</div>
-      <div class="row">
-        <button class="get" style="flex:1;padding:10px" onclick="startPair(true)">Cihazı Eşleştir</button>
-        <button class="ghost" style="flex:1;padding:10px" onclick="checkVpn()">VPN Kontrol Et</button>
-      </div>
-    </div>
-
-    <div class="card glass stack">
-      <div class="row" style="justify-content:space-between">
-        <div style="font-weight:800;font-size:16px">IPA Repoları</div>
-        <button class="ghost sm" onclick="reloadSources()">Yenile</button>
-      </div>
-      <div class="row" style="flex-wrap:wrap">
-        <button class="get sm" onclick="addSourceUrl('https://apps.altstore.io')">+ AltStore</button>
-        <button class="get sm" onclick="addSourceUrl('https://community-apps.sidestore.io/sidecommunity.json')">+ SideStore Picks</button>
-        <button class="get sm" onclick="addSourceUrl('https://alt.getutm.app')">+ UTM</button>
-        <button class="get sm" onclick="addSourceUrl('https://provenance-emu.com/apps.json')">+ Provenance</button>
-        <button class="get sm" onclick="addSourceUrl('https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json')">+ Feather</button>
-      </div>
-      <div class="row">
-        <input type="url" id="source-url" placeholder="Özel JSON repo URL'si">
-        <button onclick="addSource()" style="flex:none">Ekle</button>
-      </div>
-      <div id="sources-list" class="stack"></div>
-    </div>
-
-    <div class="card glass stack">
-      <div class="row" style="justify-content:space-between">
-        <div><b>Görünüm</b><div class="muted">Açık Liquid Glass (varsayılan)</div></div>
-        <div class="row">
-          <button class="ghost sm" onclick="setTheme('light')">Açık</button>
-          <button class="ghost sm" onclick="setTheme('dark')">Koyu</button>
-        </div>
-      </div>
-      <div class="row" style="justify-content:space-between;padding-top:10px;border-top:1px solid var(--hairline)">
-        <div class="muted">Pamir sunucusunu durdur</div>
-        <button class="danger sm" onclick="quitServer()">Kapat</button>
-      </div>
-    </div>
+    <div id="search-results"></div>
   </section>
 </div>
 
-<!-- FLOATING LIQUID GLASS PILL TAB BAR -->
-<nav class="tabs">
-  <button class="active" id="tab-store" onclick="switchTab('store')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-    Mağaza
-  </button>
-  <button id="tab-install" onclick="switchTab('install')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-    IPA Kur
-  </button>
-  <button id="tab-apps" onclick="switchTab('apps')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-    Uygulamalar
-  </button>
-  <button id="tab-settings" onclick="switchTab('settings')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-    Ayarlar
+<!-- REAL iOS 27 SPLIT LIQUID GLASS DOCK -->
+<nav class="dock">
+  <div class="dock-capsule liquid-glass">
+    <div class="dock-lens" id="dock-lens"></div>
+    <button class="dock-tab active" id="tab-store" onclick="switchTab('store')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Mağaza
+    </button>
+    <button class="dock-tab" id="tab-apps" onclick="switchTab('apps')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg>
+      Uygulamalar
+    </button>
+    <button class="dock-tab" id="tab-settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      Ayarlar
+    </button>
+  </div>
+  <button class="dock-orb liquid-glass" id="tab-search" onclick="switchTab('search')" aria-label="Ara">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
   </button>
 </nav>
 
-<!-- TASK PROGRESS SHEET -->
+<!-- PROGRESS SHEET -->
 <div class="overlay" id="task-modal">
   <div class="sheet">
     <div class="handle"></div>
     <h3 id="task-title">İşlem</h3>
-    <div id="task-step" class="muted">Hazırlanıyor...</div>
+    <div id="task-step" class="muted">Hazırlanıyor…</div>
     <div class="bar" id="task-bar-wrap" style="display:none"><div id="task-bar"></div></div>
-    <div id="task-err" class="msg-box err" style="display:none"></div>
-    <div id="task-ok" class="msg-box ok" style="display:none"></div>
-    <div class="row" style="margin-top:16px">
-      <button id="task-close" style="display:none;width:100%" onclick="closeTask()">Tamam</button>
+    <div id="task-err" class="msg err" style="display:none"></div>
+    <div id="task-ok" class="msg ok" style="display:none"></div>
+    <div style="margin-top:16px">
+      <button class="btn-primary" id="task-close" style="display:none" onclick="closeTask()">Tamam</button>
     </div>
   </div>
 </div>
 
-<!-- QUESTION / 2FA SHEET -->
-<div class="overlay" id="q-modal" style="z-index:80">
+<!-- 2FA / CHOICE SHEET -->
+<div class="overlay" id="q-modal" style="z-index:90">
   <div class="sheet stack">
     <div class="handle"></div>
     <h3 id="q-title">Doğrulama</h3>
     <div id="q-msg" class="muted"></div>
     <div id="q-code-wrap" class="stack" style="display:none">
-      <input type="text" id="q-code-input" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <input type="text" id="q-code-input" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
       <div class="row">
-        <button class="ghost" style="flex:1" onclick="sendAnswer(null)">İptal</button>
-        <button style="flex:2" onclick="sendAnswer(document.getElementById('q-code-input').value.trim())">Onayla</button>
+        <button class="btn-sec" onclick="sendAnswer(null)">İptal</button>
+        <button class="btn-primary" onclick="sendAnswer(document.getElementById('q-code-input').value.trim())">Onayla</button>
       </div>
     </div>
     <div id="q-choices" class="stack" style="display:none"></div>
@@ -571,14 +460,7 @@ const TOKEN = "__IPACLI_TOKEN__";
 let STATE = null;
 let CURRENT_Q = null;
 let ACTIVE_CAT = "Tümü";
-
-// Default to luminous Light Liquid Glass
-function setTheme(t) {
-  localStorage.setItem("pamir_theme", t);
-  if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
-  else document.documentElement.removeAttribute("data-theme");
-}
-setTheme(localStorage.getItem("pamir_theme") || "light");
+let ACTIVE_TAB = "store";
 
 async function api(path, body) {
   const res = await fetch(path, {
@@ -592,55 +474,83 @@ async function api(path, body) {
 }
 
 function switchTab(name) {
-  for (const t of ["store", "install", "apps", "settings"]) {
+  ACTIVE_TAB = name;
+  document.body.classList.toggle("grouped", name === "apps" || name === "settings");
+  for (const t of ["store", "apps", "settings", "search"]) {
     document.getElementById("pane-" + t).classList.toggle("active", t === name);
+  }
+  const idxMap = { store: 0, apps: 1, settings: 2 };
+  const lens = document.getElementById("dock-lens");
+  for (const t of ["store", "apps", "settings"]) {
     document.getElementById("tab-" + t).classList.toggle("active", t === name);
   }
-}
-
-function setInstallMode(m) {
-  document.getElementById("seg-file").classList.toggle("active", m === "file");
-  document.getElementById("seg-url").classList.toggle("active", m === "url");
-  document.getElementById("box-file").style.display = m === "file" ? "grid" : "none";
-  document.getElementById("box-url").style.display = m === "url" ? "grid" : "none";
+  if (name in idxMap) {
+    lens.style.opacity = "1";
+    lens.style.transform = `translateX(${idxMap[name] * 100}%)`;
+  } else {
+    lens.style.opacity = "0";
+  }
+  document.getElementById("tab-search").classList.toggle("active", name === "search");
+  if (name === "search") {
+    renderSearch();
+    setTimeout(() => document.getElementById("search-input").focus(), 40);
+  }
+  window.scrollTo(0, 0);
 }
 
 function esc(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+function iconHtml(url, name) {
+  const letter = esc((name || "?")[0].toUpperCase());
+  if (!url) return `<div class="app-ico">${letter}</div>`;
+  return `<div class="app-ico"><img src="${esc(url)}" loading="lazy" alt="" onerror="this.parentNode.textContent='${letter}'"></div>`;
+}
+
 function renderState(s) {
   STATE = s;
-  document.getElementById("ver").textContent = "v" + s.version + " · Liquid Glass";
+  document.getElementById("ver-txt").textContent = s.version;
 
-  const dp = document.getElementById("dot-pair");
-  dp.className = "dot " + (s.setup.paired ? "ok" : "err");
-  document.getElementById("txt-pair").textContent = s.setup.paired ? (s.setup.device_name || "Eşleşti") : "Eşleşmedi";
-  document.getElementById("pair-detail").textContent = s.setup.paired
-    ? "Eşleştirilen cihaz: " + s.setup.device_name
-    : "Cihaz henüz eşleştirilmedi. LocalDevVPN açıkken eşleştirin.";
+  const ok = s.setup.paired && s.setup.signed_in && s.setup.vpn !== false;
+  document.getElementById("profile-dot").className = "profile-dot " + (ok ? "ok" : "err");
+  document.getElementById("avatar-letter").textContent = (s.setup.email ? s.setup.email[0] : "P").toUpperCase();
 
-  const da = document.getElementById("dot-apple");
-  da.className = "dot " + (s.setup.signed_in ? "ok" : "err");
-  document.getElementById("txt-apple").textContent = s.setup.signed_in ? s.setup.email.split("@")[0] : "Giriş Yap";
-  document.getElementById("apple-detail").textContent = s.setup.signed_in
-    ? "Aktif hesap: " + s.setup.email + (s.setup.team_name ? " · " + s.setup.team_name : "")
-    : "Giriş yapılmadı. Şifreniz cihaz dışına çıkmaz ve kaydedilmez.";
-  document.getElementById("login-form").style.display = s.setup.signed_in ? "none" : "grid";
-  document.getElementById("btn-logout").style.display = s.setup.signed_in ? "inline-block" : "none";
+  document.getElementById("pair-status").textContent = s.setup.paired ? (s.setup.device_name + " ✓") : "Eşleşmedi";
+  const vs = document.getElementById("vpn-status");
+  vs.textContent = s.setup.vpn === true ? "Bağlı" : s.setup.vpn === false ? "Bağlı Değil" : "Kontrol et";
+  vs.style.color = s.setup.vpn === true ? "var(--green)" : s.setup.vpn === false ? "var(--red)" : "var(--muted)";
 
-  const dv = document.getElementById("dot-vpn");
-  dv.className = "dot " + (s.setup.vpn === true ? "ok" : s.setup.vpn === false ? "err" : "");
-  document.getElementById("txt-vpn").textContent = s.setup.vpn === true ? "VPN Bağlı" : s.setup.vpn === false ? "VPN Kapalı" : "VPN...";
+  document.getElementById("apple-signed-row").style.display = s.setup.signed_in ? "flex" : "none";
+  document.getElementById("login-form").style.display = s.setup.signed_in ? "none" : "block";
+  if (s.setup.signed_in) {
+    document.getElementById("apple-email-txt").textContent = s.setup.email;
+    document.getElementById("apple-team-txt").textContent = (s.setup.free === false ? "Ücretli Developer" : "Ücretsiz Apple ID") + (s.setup.team_name ? " · " + s.setup.team_name : "");
+  }
 
   renderCatalog();
+  if (ACTIVE_TAB === "search") renderSearch();
   renderInstalled();
   renderSources();
   renderTask(s.task);
   renderQuestion(s.question);
 }
 
-function setCat(cat) { ACTIVE_CAT = cat; renderCatalog(); }
+function appRowHtml(a, installedIds) {
+  const isInst = installedIds.has(a.id);
+  return `
+    <div class="app-row">
+      ${iconHtml(a.icon_url, a.name)}
+      <div class="app-body">
+        <div class="app-name">${esc(a.name)}</div>
+        <div class="app-sub">${esc(a.subtitle || a.source_name)}</div>
+        <div class="app-meta">${esc(a.version || "Son sürüm")} · ${esc(a.source_name)}</div>
+      </div>
+      <button class="ios-get" onclick='installCatalogApp(${JSON.stringify(a.download_url)}, ${JSON.stringify(a.icon_url || "")})'>${isInst ? "Güncelle" : "Yükle"}</button>
+    </div>`;
+}
+
+function setCat(c) { ACTIVE_CAT = c; renderCatalog(); }
 
 function renderCatalog() {
   if (!STATE) return;
@@ -649,102 +559,70 @@ function renderCatalog() {
   document.getElementById("cat-chips").innerHTML = cats
     .map(c => `<button class="chip ${c === ACTIVE_CAT ? "active" : ""}" onclick='setCat(${JSON.stringify(c)})'>${esc(c)}</button>`)
     .join("");
+  document.getElementById("today-card").style.display = ACTIVE_CAT === "Tümü" ? "block" : "none";
 
-  const q = (document.getElementById("search").value || "").toLowerCase().trim();
   const installedIds = new Set((STATE.installed || []).map(i => i.original_id));
-  const list = (STATE.catalog || []).filter(a => {
-    if (ACTIVE_CAT !== "Tümü" && (a.category || "Diğer") !== ACTIVE_CAT) return false;
-    if (!q) return true;
-    return a.name.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q) || a.source_name.toLowerCase().includes(q);
-  });
+  const list = (STATE.catalog || []).filter(a => ACTIVE_CAT === "Tümü" || (a.category || "Diğer") === ACTIVE_CAT);
+  document.getElementById("list-heading").textContent = ACTIVE_CAT === "Tümü" ? "Öne Çıkanlar" : ACTIVE_CAT;
+  document.getElementById("list-count").textContent = list.length + " uygulama";
+  document.getElementById("catalog-list").innerHTML = list.map(a => appRowHtml(a, installedIds)).join("")
+    || `<div class="muted" style="padding:24px 0;text-align:center">Uygulama bulunamadı.</div>`;
+}
 
-  document.getElementById("hero-card").style.display = (!q && ACTIVE_CAT === "Tümü") ? "block" : "none";
-
-  if (!list.length) {
-    document.getElementById("catalog-list").innerHTML = `<div class="card glass muted" style="text-align:center">Eşleşen uygulama bulunamadı.</div>`;
-    return;
-  }
-
-  const groups = {};
-  for (const a of list) (groups[a.category || "Diğer"] ||= []).push(a);
-
-  let html = "";
-  for (const [cat, apps] of Object.entries(groups)) {
-    html += `<div class="group-head"><h3>${esc(cat)}</h3><span>${apps.length} uygulama</span></div><div class="glass-group glass">`;
-    for (const a of apps) {
-      const letter = esc((a.name || "?")[0].toUpperCase());
-      const ico = a.icon_url ? `<img src="${esc(a.icon_url)}" onerror="this.remove()">` : letter;
-      const isInst = installedIds.has(a.id);
-      html += `
-        <div class="app-row">
-          <div class="app-ico">${ico}</div>
-          <div class="app-body">
-            <div class="app-name">
-              ${esc(a.name)}
-              ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ""}
-              ${isInst ? `<span class="badge ok">Kurulu</span>` : ""}
-            </div>
-            <div class="app-sub">${esc(a.subtitle)}</div>
-            <div class="app-meta">${esc(a.version || "Son sürüm")} · ${esc(a.source_name)}</div>
-          </div>
-          <button class="get" onclick='installCatalogApp(${JSON.stringify(a.download_url)})'>${isInst ? "Güncelle" : "Yükle"}</button>
-        </div>`;
-    }
-    html += `</div>`;
-  }
-  document.getElementById("catalog-list").innerHTML = html;
+function renderSearch() {
+  if (!STATE) return;
+  const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
+  const installedIds = new Set((STATE.installed || []).map(i => i.original_id));
+  const list = (STATE.catalog || []).filter(a => !q || a.name.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q) || a.source_name.toLowerCase().includes(q));
+  document.getElementById("search-results").innerHTML = list.map(a => appRowHtml(a, installedIds)).join("")
+    || `<div class="muted" style="padding:36px 0;text-align:center">Sonuç bulunamadı.</div>`;
 }
 
 function renderInstalled() {
   if (!STATE) return;
   const apps = STATE.installed || [];
-  document.getElementById("apps-summary").textContent = apps.length
-    ? `${apps.length} uygulama kurulu · 7 günlük profil`
-    : "Henüz uygulama kurulmadı";
-
+  document.getElementById("apps-heading").textContent = `CİHAZDA KURULU (${apps.length})`;
   if (!apps.length) {
-    document.getElementById("installed-list").innerHTML = `<div class="card glass muted" style="text-align:center;padding:28px">Mağaza veya IPA Kur sekmesinden ilk uygulamanı yükleyebilirsin.</div>`;
+    document.getElementById("installed-list").innerHTML = `<div class="ios-cell"><span class="muted">Henüz kurulmuş uygulama yok.</span></div>`;
     return;
   }
   const now = STATE.now || Math.floor(Date.now() / 1000);
-  const week = 7 * 86400;
-  document.getElementById("installed-list").innerHTML = `<div class="glass-group glass">` + apps.map(a => {
-    let rem = "Sınırsız", pct = 100, color = "var(--ok)";
+  document.getElementById("installed-list").innerHTML = apps.map(a => {
+    let rem = "Sınırsız", color = "var(--green)";
     if (a.expires > 0) {
-      if (a.expires <= now) { rem = "Süresi doldu — yenile!"; pct = 4; color = "var(--err)"; }
+      if (a.expires <= now) { rem = "Süresi doldu"; color = "var(--red)"; }
       else {
         const secs = a.expires - now;
         const d = Math.floor(secs / 86400), h = Math.floor((secs % 86400) / 3600);
         rem = `${d} gün ${h} saat kaldı`;
-        pct = Math.max(6, Math.min(100, Math.round((secs / week) * 100)));
-        color = d < 1 ? "var(--err)" : d < 3 ? "var(--warn)" : "var(--ok)";
+        color = d < 1 ? "var(--red)" : d < 3 ? "var(--orange)" : "var(--green)";
       }
     }
     return `
-      <div class="app-row" style="align-items:flex-start">
-        <div class="app-ico">${esc((a.name || "?")[0].toUpperCase())}</div>
-        <div class="app-body">
-          <div class="app-name">${esc(a.name)} <span class="muted" style="font-weight:500">${esc(a.version)}</span></div>
-          <div class="app-meta" style="color:${color};font-weight:700">${esc(rem)}</div>
-          <div class="exp-bar"><div style="width:${pct}%;background:${color}"></div></div>
-          <div class="app-meta" style="margin-top:6px;word-break:break-all">${esc(a.bundle_id)}</div>
-          <div class="row" style="margin-top:10px">
-            <button class="get sm" onclick='refreshApps(${JSON.stringify(a.bundle_id)})'>Yenile</button>
-            <button class="danger sm" onclick='deleteApp(${JSON.stringify(a.bundle_id)}, ${JSON.stringify(a.name)})'>Kaldır</button>
+      <div class="ios-cell">
+        <div class="row" style="min-width:0;flex:1;gap:12px">
+          ${iconHtml(a.icon_url, a.name)}
+          <div style="min-width:0">
+            <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div>
+            <div style="font-size:12.5px;font-weight:500;color:${color}">${esc(rem)}</div>
           </div>
         </div>
+        <div class="row" style="flex:none">
+          <button class="ios-get" onclick='refreshApps(${JSON.stringify(a.bundle_id)})'>Yenile</button>
+          <button class="ios-link red" style="font-size:13px" onclick='deleteApp(${JSON.stringify(a.bundle_id)}, ${JSON.stringify(a.name)})'>Sil</button>
+        </div>
       </div>`;
-  }).join("") + `</div>`;
+  }).join("");
 }
 
 function renderSources() {
   if (!STATE) return;
   const s = STATE.sources || [];
   document.getElementById("sources-list").innerHTML = s.map(x => `
-    <div class="row" style="justify-content:space-between;padding:10px 12px;background:rgba(15,23,42,.04);border-radius:16px">
-      <div style="min-width:0"><div style="font-weight:700;font-size:13.5px">${esc(x.name)}</div><div class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.url)}</div></div>
-      <button class="danger sm" onclick='removeSource(${JSON.stringify(x.url)})'>Sil</button>
-    </div>`).join("") || `<div class="muted">Henüz özel repo eklenmedi.</div>`;
+    <div class="ios-cell">
+      <div style="min-width:0"><div style="font-weight:500">${esc(x.name)}</div><div class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.url)}</div></div>
+      <button class="ios-link red" style="font-size:13px" onclick='removeSource(${JSON.stringify(x.url)})'>Sil</button>
+    </div>`).join("") || `<div class="ios-cell"><span class="muted">Repo yok</span></div>`;
 }
 
 function renderTask(t) {
@@ -754,18 +632,11 @@ function renderTask(t) {
   document.getElementById("task-title").textContent = t.title || "İşlem";
   document.getElementById("task-step").textContent = t.step || "";
   const bw = document.getElementById("task-bar-wrap");
-  if (typeof t.progress === "number") {
-    bw.style.display = "block";
-    document.getElementById("task-bar").style.width = t.progress + "%";
-  } else {
-    bw.style.display = "none";
-  }
-  const eb = document.getElementById("task-err");
-  const ob = document.getElementById("task-ok");
-  eb.style.display = t.error ? "block" : "none";
-  eb.textContent = t.error || "";
-  ob.style.display = (t.done && !t.error) ? "block" : "none";
-  ob.textContent = t.step || "Tamamlandı.";
+  if (typeof t.progress === "number") { bw.style.display = "block"; document.getElementById("task-bar").style.width = t.progress + "%"; }
+  else bw.style.display = "none";
+  const eb = document.getElementById("task-err"), ob = document.getElementById("task-ok");
+  eb.style.display = t.error ? "block" : "none"; eb.textContent = t.error || "";
+  ob.style.display = (t.done && !t.error) ? "block" : "none"; ob.textContent = t.step || "Tamamlandı.";
   document.getElementById("task-close").style.display = t.done ? "block" : "none";
 }
 
@@ -777,22 +648,19 @@ function renderQuestion(q) {
   m.classList.add("show");
   document.getElementById("q-title").textContent = q.title;
   document.getElementById("q-msg").textContent = q.message;
-  const cw = document.getElementById("q-code-wrap");
-  const ch = document.getElementById("q-choices");
+  const cw = document.getElementById("q-code-wrap"), ch = document.getElementById("q-choices");
   if (q.kind === "code") {
     cw.style.display = "grid"; ch.style.display = "none";
-    const inp = document.getElementById("q-code-input");
-    inp.value = ""; setTimeout(() => inp.focus(), 60);
+    const inp = document.getElementById("q-code-input"); inp.value = ""; setTimeout(() => inp.focus(), 60);
   } else {
     cw.style.display = "none"; ch.style.display = "grid";
-    ch.innerHTML = (q.options || []).map(o => `<button class="ghost" onclick='sendAnswer(${JSON.stringify(o)})'>${esc(o)}</button>`).join("");
+    ch.innerHTML = (q.options || []).map(o => `<button class="btn-sec" onclick='sendAnswer(${JSON.stringify(o)})'>${esc(o)}</button>`).join("");
   }
 }
 
 async function sendAnswer(val) {
   if (!CURRENT_Q) return;
-  const id = CURRENT_Q;
-  CURRENT_Q = null;
+  const id = CURRENT_Q; CURRENT_Q = null;
   document.getElementById("q-modal").classList.remove("show");
   await api("/api/answer", { id, value: val }).catch(() => {});
 }
@@ -805,98 +673,59 @@ function getOpts() {
   };
 }
 
-async function installCatalogApp(url) {
-  try { await api("/api/install-url", { url, ...getOpts() }); poll(); }
+async function installCatalogApp(url, icon_url) {
+  try { await api("/api/install-url", { url, icon_url: icon_url || "", ...getOpts() }); poll(); }
   catch (e) { alert(e.message); }
 }
-
 async function installUrl() {
   const url = document.getElementById("ipa-url").value.trim();
-  if (!url) return alert("Bir .ipa linki yapıştırın.");
-  await installCatalogApp(url);
+  if (!url) return alert("Bir .ipa linki girin.");
+  await installCatalogApp(url, "");
 }
-
 function onFilePick() {
   const f = document.getElementById("ipa-file").files[0];
-  document.getElementById("file-label").textContent = f ? `${f.name} (${(f.size/1048576).toFixed(1)} MB)` : ".ipa Dosyası Seç";
+  document.getElementById("file-label").textContent = f ? `${f.name} (${(f.size/1048576).toFixed(1)} MB)` : "Dosyalar'dan .ipa Seç…";
+  document.getElementById("upload-row").style.display = f ? "flex" : "none";
 }
-
 async function uploadIpa() {
   const f = document.getElementById("ipa-file").files[0];
-  if (!f) return alert("Önce bir .ipa dosyası seçin.");
+  if (!f) return;
   const o = getOpts();
-  const qs = new URLSearchParams({
-    name: f.name,
-    remove_extensions: o.remove_extensions ? "1" : "0",
-    more_ram: o.more_ram ? "1" : "0",
-    bundle_id: o.bundle_id || "",
-  });
+  const qs = new URLSearchParams({ name: f.name, remove_extensions: o.remove_extensions ? "1" : "0", more_ram: o.more_ram ? "1" : "0", bundle_id: o.bundle_id || "" });
   const btn = document.getElementById("btn-upload");
-  btn.disabled = true; btn.textContent = "Yükleniyor...";
+  btn.disabled = true; btn.textContent = "Yükleniyor…";
   try {
-    const res = await fetch("/api/upload-ipa?" + qs.toString(), {
-      method: "POST",
-      headers: { "X-Ipacli-Token": TOKEN, "Content-Type": "application/octet-stream" },
-      body: f,
-    });
+    const res = await fetch("/api/upload-ipa?" + qs.toString(), { method: "POST", headers: { "X-Ipacli-Token": TOKEN, "Content-Type": "application/octet-stream" }, body: f });
     const d = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(d.error || "Yükleme hatası");
     poll();
   } catch (e) { alert(e.message); }
-  finally { btn.disabled = false; btn.textContent = "İmzala ve Kur"; }
+  finally { btn.disabled = false; btn.textContent = "Seçili IPA'yı İmzala ve Kur"; }
 }
 
-async function startPair(player) {
-  try { await api("/api/pair", { player }); poll(); } catch (e) { alert(e.message); }
-}
+async function startPair(player) { try { await api("/api/pair", { player }); poll(); } catch (e) { alert(e.message); } }
 async function doLogin() {
-  const email = document.getElementById("apple-email").value.trim();
-  const password = document.getElementById("apple-pass").value;
-  try { await api("/api/login", { email, password }); document.getElementById("apple-pass").value = ""; poll(); }
-  catch (e) { alert(e.message); }
+  const email = document.getElementById("apple-email").value.trim(), password = document.getElementById("apple-pass").value;
+  try { await api("/api/login", { email, password }); document.getElementById("apple-pass").value = ""; poll(); } catch (e) { alert(e.message); }
 }
-async function doLogout() {
-  if (!confirm("Apple ID oturumu kapatılsın mı?")) return;
-  await api("/api/logout", {}); poll();
-}
-async function refreshApps(bundleId) {
-  try { await api("/api/refresh", { bundle_id: bundleId }); poll(); } catch (e) { alert(e.message); }
-}
-async function deleteApp(bundleId, name) {
-  if (!confirm(`${name} cihazdan kaldırılsın mı?`)) return;
-  try { await api("/api/delete", { bundle_id: bundleId }); poll(); } catch (e) { alert(e.message); }
-}
-async function addSourceUrl(url) {
-  try { await api("/api/source/add", { url }); poll(); alert("Repo eklendi! Mağaza sekmesinden görebilirsin."); }
-  catch (e) { alert(e.message); }
-}
+async function doLogout() { if (!confirm("Apple ID oturumu kapatılsın mı?")) return; await api("/api/logout", {}); poll(); }
+async function refreshApps(bundleId) { try { await api("/api/refresh", { bundle_id: bundleId }); poll(); } catch (e) { alert(e.message); } }
+async function deleteApp(bundleId, name) { if (!confirm(`${name} kaldırılsın mı?`)) return; try { await api("/api/delete", { bundle_id: bundleId }); poll(); } catch (e) { alert(e.message); } }
 async function addSource() {
-  const url = document.getElementById("source-url").value.trim();
-  if (!url) return;
-  try { await api("/api/source/add", { url }); document.getElementById("source-url").value = ""; poll(); }
-  catch (e) { alert(e.message); }
+  const url = document.getElementById("source-url").value.trim(); if (!url) return;
+  try { await api("/api/source/add", { url }); document.getElementById("source-url").value = ""; poll(); } catch (e) { alert(e.message); }
 }
-async function removeSource(url) {
-  await api("/api/source/remove", { url }); poll();
-}
-async function reloadSources() {
-  await api("/api/source/reload", {}).catch(() => {}); poll();
-}
-async function checkVpn() {
-  await api("/api/check-vpn", {}).catch(() => {}); poll();
-}
-async function closeTask() {
-  await api("/api/clear-task", {}).catch(() => {}); poll();
-}
+async function removeSource(url) { await api("/api/source/remove", { url }); poll(); }
+async function reloadSources() { await api("/api/source/reload", {}).catch(() => {}); poll(); }
+async function checkVpn() { await api("/api/check-vpn", {}).catch(() => {}); poll(); }
+async function closeTask() { await api("/api/clear-task", {}).catch(() => {}); poll(); }
 async function quitServer() {
-  if (!confirm("Pamir sunucusu kapatılsın mı?")) return;
+  if (!confirm("Pamir kapatılsın mı?")) return;
   await api("/api/quit", {}).catch(() => {});
-  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>Pamir kapatıldı</h2><p class='muted'>Tekrar açmak için Open Minis'te <b>pamir web</b> veya <b>ipacli web</b> yazın.</p></div>";
+  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>Pamir kapatıldı</h2><p class='muted'>Open Minis'te <b>pamir web</b> veya <b>ipacli web</b> yazarak tekrar açabilirsiniz.</p></div>";
 }
 
-async function poll() {
-  try { renderState(await api("/api/state")); } catch (_) {}
-}
+async function poll() { try { renderState(await api("/api/state")); } catch (_) {} }
 poll();
 setInterval(poll, 1200);
 </script>

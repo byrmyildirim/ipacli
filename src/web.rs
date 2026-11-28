@@ -90,7 +90,7 @@ fn featured_apps() -> Vec<CatalogApp> {
             version: "Latest".into(),
             category: "Mağazalar".into(),
             download_url: "https://github.com/SideStore/SideStore/releases/latest/download/SideStore.ipa".into(),
-            icon_url: "https://raw.githubusercontent.com/SideStore/SideStore/develop/SideStore/Assets.xcassets/AppIcon.appiconset/SideStore1024.png".into(),
+            icon_url: "https://raw.githubusercontent.com/SideStore/SideStore/develop/AltStore/Resources/Icons.xcassets/AppIcon.appiconset/1024.png".into(),
             source_name: "Öne Çıkanlar".into(),
             badge: "Popüler".into(),
         },
@@ -101,7 +101,7 @@ fn featured_apps() -> Vec<CatalogApp> {
             version: "2.3.3".into(),
             category: "Mağazalar".into(),
             download_url: "https://cdn.altstore.io/file/altstore/apps/altstore/2_3_3.ipa".into(),
-            icon_url: "https://cdn.altstore.io/file/altstore/images/altstore_icon.png".into(),
+            icon_url: "https://user-images.githubusercontent.com/705880/65270980-1eb96f80-dad1-11e9-9367-78ccd25ceb02.png".into(),
             source_name: "Öne Çıkanlar".into(),
             badge: "Klasik".into(),
         },
@@ -112,7 +112,7 @@ fn featured_apps() -> Vec<CatalogApp> {
             version: "Latest".into(),
             category: "Araçlar".into(),
             download_url: "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer.ipa".into(),
-            icon_url: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/LiveContainer/Assets.xcassets/AppIcon.appiconset/AppIcon.png".into(),
+            icon_url: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png".into(),
             source_name: "Öne Çıkanlar".into(),
             badge: "Önerilen".into(),
         },
@@ -123,7 +123,7 @@ fn featured_apps() -> Vec<CatalogApp> {
             version: "Latest".into(),
             category: "Mağazalar".into(),
             download_url: "https://github.com/LiveContainer/LiveContainer/releases/latest/download/LiveContainer%2BSideStore.ipa".into(),
-            icon_url: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/LiveContainer/Assets.xcassets/AppIcon.appiconset/AppIcon.png".into(),
+            icon_url: "https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png".into(),
             source_name: "Öne Çıkanlar".into(),
             badge: "Hepsi Bir Arada".into(),
         },
@@ -134,7 +134,7 @@ fn featured_apps() -> Vec<CatalogApp> {
             version: "3.2.2".into(),
             category: "Araçlar".into(),
             download_url: "https://github.com/StephenDev0/StikDebug/releases/download/3.2.2/StikDebug-3.2.2.ipa".into(),
-            icon_url: "https://raw.githubusercontent.com/StephenDev0/StikDebug/main/StikDebug/Assets.xcassets/AppIcon.appiconset/AppIcon.png".into(),
+            icon_url: "https://raw.githubusercontent.com/StephenDev0/StikDebug/main/assets/StikDebug_26.icon/Assets/STIKCOIN-10-removebg-preview.png".into(),
             source_name: "Öne Çıkanlar".into(),
             badge: "JIT".into(),
         },
@@ -558,7 +558,7 @@ async fn handle_conn(mut stream: TcpStream, app: WebApp) -> io::Result<()> {
         };
         let custom_id = params.get("bundle_id").cloned().filter(|s| !s.trim().is_empty());
 
-        match start_install_job(&app, None, Some(dest), opts, custom_id) {
+        match start_install_job(&app, None, Some(dest), opts, custom_id, String::new()) {
             Ok(()) => send_json(&mut stream, "200 OK", &json!({"ok": true})).await?,
             Err(e) => send_json(&mut stream, "409 Conflict", &json!({"error": e})).await?,
         }
@@ -689,7 +689,8 @@ async fn handle_conn(mut stream: TcpStream, app: WebApp) -> io::Result<()> {
                 icon: String::new(),
             };
             let custom_id = json_body["bundle_id"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
-            match start_install_job(&app, Some(url), None, opts, custom_id) {
+            let icon_url = json_body["icon_url"].as_str().unwrap_or("").trim().to_string();
+            match start_install_job(&app, Some(url), None, opts, custom_id, icon_url) {
                 Ok(()) => send_json(&mut stream, "200 OK", &json!({"ok": true})).await?,
                 Err(e) => send_json(&mut stream, "409 Conflict", &json!({"error": e})).await?,
             }
@@ -832,6 +833,7 @@ fn start_install_job(
     local_path: Option<PathBuf>,
     opts: Options,
     custom_bundle_id: Option<String>,
+    icon_url: String,
 ) -> Result<(), String> {
     app.spawn_job("Uygulama Kuruluyor", move |app| async move {
         let (ipa_path, source_url) = if let Some(u) = url {
@@ -915,7 +917,7 @@ fn start_install_job(
             expires: prepared.expires,
             installed_at: crate::unix_now(),
             options: opts,
-            icon_url: String::new(),
+            icon_url,
             ids: prepared.ids,
             increased_memory: prepared.increased_memory,
             kind: prepared.kind.to_string(),

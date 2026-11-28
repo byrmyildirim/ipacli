@@ -1,6 +1,6 @@
 [package]
 name = "ipacli"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 description = "On-device CLI IPA sideloader for iPhone and iPad (Open Minis + LocalDevVPN, iOS 27+)"
 license = "MIT"
