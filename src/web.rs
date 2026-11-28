@@ -141,11 +141,43 @@ fn featured_apps() -> Vec<CatalogApp> {
     ]
 }
 
+fn default_sources() -> Vec<SavedSource> {
+    vec![
+        SavedSource {
+            name: "SideStore Team Picks".into(),
+            url: "https://community-apps.sidestore.io/sidecommunity.json".into(),
+        },
+        SavedSource {
+            name: "AltStore Official".into(),
+            url: "https://apps.altstore.io".into(),
+        },
+        SavedSource {
+            name: "UTM Repository".into(),
+            url: "https://alt.getutm.app".into(),
+        },
+        SavedSource {
+            name: "Provenance Emulator".into(),
+            url: "https://provenance-emu.com/apps.json".into(),
+        },
+        SavedSource {
+            name: "Feather Repository".into(),
+            url: "https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json".into(),
+        },
+    ]
+}
+
 fn load_sources() -> Vec<SavedSource> {
-    std::fs::read(state::path("sources.json"))
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default()
+    let path = state::path("sources.json");
+    if let Ok(bytes) = std::fs::read(&path) {
+        if let Ok(list) = serde_json::from_slice::<Vec<SavedSource>>(&bytes) {
+            if !list.is_empty() {
+                return list;
+            }
+        }
+    }
+    let defaults = default_sources();
+    save_sources(&defaults);
+    defaults
 }
 
 fn save_sources(sources: &[SavedSource]) {
@@ -334,10 +366,22 @@ impl WebApp {
 
     async fn reload_catalog(&self) {
         let sources = self.inner.lock().unwrap().sources.clone();
+        let fetched = futures_util::future::join_all(
+            sources.iter().map(|s| fetch_source_apps(&s.url)),
+        )
+        .await;
         let mut all = featured_apps();
-        for s in &sources {
-            if let Ok((_, apps)) = fetch_source_apps(&s.url).await {
-                all.extend(apps);
+        let mut seen = std::collections::HashSet::new();
+        for a in &all {
+            seen.insert(a.download_url.clone());
+        }
+        for res in fetched {
+            if let Ok((_, apps)) = res {
+                for a in apps {
+                    if seen.insert(a.download_url.clone()) {
+                        all.push(a);
+                    }
+                }
             }
         }
         self.inner.lock().unwrap().catalog = all;
@@ -747,6 +791,10 @@ async fn handle_conn(mut stream: TcpStream, app: WebApp) -> io::Result<()> {
                 i.sources.retain(|s| s.url != url);
                 save_sources(&i.sources);
             }
+            app.reload_catalog().await;
+            send_json(&mut stream, "200 OK", &json!({"ok": true})).await?;
+        }
+        ("POST", "/api/source/reload") => {
             app.reload_catalog().await;
             send_json(&mut stream, "200 OK", &json!({"ok": true})).await?;
         }

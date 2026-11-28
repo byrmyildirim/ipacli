@@ -475,8 +475,12 @@ nav.tabs button.active { color: var(--accent); background: var(--accent-soft); }
       <div style="font-weight:800;font-size:16px">AltStore / SideStore Kaynakları</div>
       <div class="muted">Tek tıkla popüler açık kaynak kataloglarını ekle:</div>
       <div class="row" style="flex-wrap:wrap">
-        <button class="soft sm" onclick="addSourceUrl('https://apps.altstore.io')">+ AltStore Resmi</button>
-        <button class="soft sm" onclick="addSourceUrl('https://community-apps.sidestore.io/sidecommunity.json')">+ SideStore Community</button>
+        <button class="soft sm" onclick="addSourceUrl('https://apps.altstore.io')">+ AltStore</button>
+        <button class="soft sm" onclick="addSourceUrl('https://community-apps.sidestore.io/sidecommunity.json')">+ SideStore Picks</button>
+        <button class="soft sm" onclick="addSourceUrl('https://alt.getutm.app')">+ UTM</button>
+        <button class="soft sm" onclick="addSourceUrl('https://provenance-emu.com/apps.json')">+ Provenance</button>
+        <button class="soft sm" onclick="addSourceUrl('https://raw.githubusercontent.com/khcrysalis/Feather/main/app-repo.json')">+ Feather</button>
+        <button class="sec sm" onclick="reloadSources()">Repoları Yenile</button>
       </div>
       <div class="row">
         <input type="url" id="source-url" placeholder="Özel JSON kaynak URL'si yapıştır">
@@ -869,6 +873,9 @@ async function addSource() {
 }
 async function removeSource(url) {
   await api("/api/source/remove", { url }); poll();
+}
+async function reloadSources() {
+  await api("/api/source/reload", {}).catch(() => {}); poll();
 }
 async function checkVpn() {
   await api("/api/check-vpn", {}).catch(() => {}); poll();
