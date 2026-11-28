@@ -38,7 +38,7 @@ mv -f "$NEW" "$BIN_DIR/ipacli"
 LINK=""
 for dir in /usr/local/bin /usr/bin; do
     if [ -d "$dir" ] && [ -w "$dir" ]; then
-        ln -sf "$BIN_DIR/ipacli" "$dir/ipacli" && ln -sf "$BIN_DIR/ipacli" "$dir/pamir" && LINK="$dir/pamir" && break
+        ln -sf "$BIN_DIR/ipacli" "$dir/ipacli" && ln -sf "$BIN_DIR/ipacli" "$dir/pipa" && LINK="$dir/pipa" && break
     fi
 done
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Pamir</title>
+<title>Pipa</title>
 <style>
 :root {
   --bg: #FFFFFF;
@@ -263,7 +263,7 @@ body.grouped { background: var(--grouped); }
   <!-- TAB 1: STORE -->
   <section class="pane active" id="pane-store">
     <header class="nav-head lined">
-      <h1>Pamir</h1>
+      <h1>Pipa</h1>
       <button class="profile-btn" onclick="switchTab('settings')" aria-label="Hesap">
         <span id="avatar-letter">P</span>
         <span class="profile-dot" id="profile-dot"></span>
@@ -381,10 +381,10 @@ body.grouped { background: var(--grouped); }
       </div>
     </div>
 
-    <div class="grp-label">PAMİR</div>
+    <div class="grp-label">PİPA</div>
     <div class="ios-group">
-      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.0</span></div>
-      <div class="ios-cell" style="cursor:pointer" onclick="quitServer()"><span style="color:var(--red)">Pamir Sunucusunu Kapat</span></div>
+      <div class="ios-cell"><span>Sürüm</span><span id="ver-txt" class="muted">0.5.1</span></div>
+      <div class="ios-cell" style="cursor:pointer" onclick="quitServer()"><span style="color:var(--red)">Pipa'yı Kapat</span></div>
     </div>
   </section>
 
@@ -720,9 +720,9 @@ async function reloadSources() { await api("/api/source/reload", {}).catch(() =>
 async function checkVpn() { await api("/api/check-vpn", {}).catch(() => {}); poll(); }
 async function closeTask() { await api("/api/clear-task", {}).catch(() => {}); poll(); }
 async function quitServer() {
-  if (!confirm("Pamir kapatılsın mı?")) return;
+  if (!confirm("Pipa kapatılsın mı?")) return;
   await api("/api/quit", {}).catch(() => {});
-  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>Pamir kapatıldı</h2><p class='muted'>Open Minis'te <b>pamir web</b> veya <b>ipacli web</b> yazarak tekrar açabilirsiniz.</p></div>";
+  document.body.innerHTML = "<div style='padding:48px 20px;text-align:center'><h2>Pipa kapatıldı</h2><p class='muted'>Open Minis'te sadece <b>pipa</b> yazarak tekrar açabilirsiniz.</p></div>";
 }
 
 async function poll() { try { renderState(await api("/api/state")); } catch (_) {} }

@@ -70,6 +70,7 @@ fn main() -> ExitCode {
 
 async fn run(args: Vec<String>) -> Result<(), String> {
     match args.first().map(String::as_str) {
+        None => web::serve(None).await,
         Some("web") | Some("ui") | Some("serve") => {
             let port = args
                 .windows(2)
@@ -94,7 +95,7 @@ async fn run(args: Vec<String>) -> Result<(), String> {
             println!("ipacli {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
-        Some("--help") | Some("-h") | Some("help") | None => {
+        Some("--help") | Some("-h") | Some("help") => {
             print!("{USAGE}");
             Ok(())
         }
